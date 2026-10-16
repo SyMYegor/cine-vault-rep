@@ -1,4 +1,5 @@
-﻿using CineVault.API.Data.Entities;
+﻿using System.Data.Common;
+using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using CineVault.API.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
@@ -7,25 +8,36 @@ namespace CineVault.API.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddCineVaultDbContext(this IServiceCollection services,
-        IConfiguration configuration)
+    // ЛР7 завдання 3. Використання DefaultConnection активного середовища
+    public static IServiceCollection AddCineVaultDbContext(
+        this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<CineVaultDbContext>(options =>
+        var connectionString = configuration.GetConnectionString(
+            "DefaultConnection")
+            ?? throw new InvalidOperationException(
+                "DefaultConnection is not configured.");
+
+        var settings = new DbConnectionStringBuilder
         {
-            string? connectionString = configuration.GetConnectionString("CineVaultDb");
+            ConnectionString = connectionString
+        };
+        var databaseName = settings["Database"].ToString();
 
-            if (string.IsNullOrEmpty(connectionString))
-            {
-                throw new InvalidOperationException("Connection string is not configured");
-            }
+        if (string.IsNullOrWhiteSpace(databaseName))
+        {
+            throw new InvalidOperationException(
+                "Database name is not configured.");
+        }
 
-            options.UseInMemoryDatabase(connectionString);
-        });
+        // Логічні рядки з умови. БД залишається InMemory
+        services.AddDbContext<CineVaultDbContext>(options =>
+            options.UseInMemoryDatabase(databaseName));
 
         return services;
     }
 
-    public static IServiceCollection AddRepositories(this IServiceCollection services)
+    public static IServiceCollection AddRepositories(
+        this IServiceCollection services)
     {
         services.AddScoped<IMovieRepository, MovieRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
