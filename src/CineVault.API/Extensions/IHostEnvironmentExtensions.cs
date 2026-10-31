@@ -2,10 +2,11 @@
 
 namespace CineVault.API.Extensions;
 
-// ЛР7 завдання 8. Перевірка кастомного середовища Local
+// Завдання 8. Перевірка середовища Local. Єгор Садковий.
 public static class IHostEnvironmentExtensions
 {
     public static bool IsLocal(this IHostEnvironment env)
         => env.EnvironmentName.Equals(
-            "Local", StringComparison.OrdinalIgnoreCase);
+            "Local",
+            StringComparison.OrdinalIgnoreCase);
 }
