@@ -1,0 +1,16 @@
+[
+  {
+    "title": "Interstellar",
+    "description": "A crew searches for a new home for humanity.",
+    "releaseDate": "2014-11-07",
+    "genre": "Science fiction",
+    "director": "Christopher Nolan"
+  },
+  {
+    "title": "Arrival",
+    "description": "A linguist tries to communicate with visitors from space.",
+    "releaseDate": "2016-11-11",
+    "genre": "Science fiction",
+    "director": "Denis Villeneuve"
+  }
+]
