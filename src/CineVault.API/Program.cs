@@ -5,26 +5,27 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Завдання 4. Виведення середовища. Єгор Садковий.
+
 var environment = builder.Environment.EnvironmentName;
 Console.WriteLine($"=== Запуск у середовищі: {environment} ===");
 
 builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddRepositories();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// ЛР8 завдання 5. Підключення версійності та Swagger
+builder.Services.AddApiVersioningWithApiExplorer();
+builder.Services.AddSwaggerWithOptions();
 
 var app = builder.Build();
 
-// Завдання 8, 9. Детальна помилка тільки в Local. Єгор Садковий.
+
 if (app.Environment.IsLocal())
 {
     app.UseDeveloperExceptionPage();
 }
 else
 {
-    // Завдання 9. Звичайна помилка в інших середовищах. Єгор Садковий.
+
     app.UseExceptionHandler(errorApp =>
     {
         errorApp.Run(async context =>
@@ -41,11 +42,10 @@ else
     });
 }
 
-// Завдання 6. Swagger тільки в Development. Єгор Садковий.
+// ЛР7 завдання 6. ЛР8, завдання 5. Swagger у Development
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerWithOptions();
 }
 
 app.UseHttpsRedirection();
