@@ -2,9 +2,13 @@
 using CineVault.API.Controllers.Responses;
 using CineVault.API.Data.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Asp.Versioning;
 
 namespace CineVault.API.Controllers;
 
+// ЛР8 завд 6 і 8. Маршрути та позначення v1 як застарілої
+[ApiVersion(1.0, Deprecated = true)]
+[Route("api/v{version:apiVersion}/[controller]/[action]")]
 [Route("api/[controller]/[action]")]
 public class UsersController : ControllerBase
 {
