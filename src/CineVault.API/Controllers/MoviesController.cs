@@ -10,14 +10,22 @@ public sealed class MoviesController : ControllerBase
 {
     private readonly IMovieRepository movieRepository;
 
-    public MoviesController(IMovieRepository movieRepository)
+    // ЛР9, завдання 1. Базове логування каталогу фільмів. Єгор Садковий.
+    private readonly ILogger<MoviesController> logger;
+
+    public MoviesController(
+        IMovieRepository movieRepository,
+        ILogger<MoviesController> logger)
     {
         this.movieRepository = movieRepository;
+        this.logger = logger;
     }
 
     [HttpGet]
     public async Task<ActionResult<IEnumerable<MovieResponse>>> GetMovies()
     {
+        this.logger.LogInformation("Movie catalog requested.");
+
         var movies = await this.movieRepository.GetAll();
 
         var response = movies.Select(MovieResponse.FromEntity);
@@ -44,6 +52,7 @@ public sealed class MoviesController : ControllerBase
         var movie = request.ToEntity();
 
         await this.movieRepository.Create(movie);
+        this.logger.LogInformation("Movie {MovieId} created.", movie.Id);
 
         return base.Created();
     }
