@@ -10,9 +10,15 @@ public sealed class ReviewsController : ControllerBase
 {
     private readonly IReviewRepository reviewRepository;
 
-    public ReviewsController(IReviewRepository reviewRepository)
+    // ЛР9, завдання 3. Структуроване логування ідентифікаторів. Єгор Садковий.
+    private readonly ILogger<ReviewsController> logger;
+
+    public ReviewsController(
+        IReviewRepository reviewRepository,
+        ILogger<ReviewsController> logger)
     {
         this.reviewRepository = reviewRepository;
+        this.logger = logger;
     }
 
     [HttpGet]
@@ -28,6 +34,8 @@ public sealed class ReviewsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<ReviewResponse>> GetReviewById(int id)
     {
+        this.logger.LogInformation("Review {ReviewId} requested.", id);
+
         var review = await this.reviewRepository.GetByIdWithDetails(id);
 
         if (review is null)
@@ -44,6 +52,9 @@ public sealed class ReviewsController : ControllerBase
         var review = request.ToEntity();
 
         await this.reviewRepository.Create(review);
+        this.logger.LogInformation(
+            "Review {ReviewId} created for movie {MovieId} by user {UserId}.",
+            review.Id, review.MovieId, review.UserId);
 
         return base.Created();
     }

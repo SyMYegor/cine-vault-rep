@@ -36,6 +36,9 @@ public sealed class MoviesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<MovieResponse>> GetMovieById(int id)
     {
+        // ЛР9, завдання 3. Ідентифікатор запитаного фільму. Єгор Садковий.
+        this.logger.LogInformation("Movie {MovieId} requested.", id);
+
         var movie = await this.movieRepository.GetById(id);
 
         if (movie is null)
