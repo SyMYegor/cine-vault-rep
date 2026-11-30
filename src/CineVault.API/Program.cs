@@ -1,4 +1,5 @@
 using CineVault.API.Extensions;
+using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
 [assembly: ApiController]
@@ -19,6 +20,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// ЛР9, завдання 6. Вимірювання HTTP-запитів і відповідей. Єгор Садковий.
+app.UseMiddleware<PerformanceLoggingMiddleware>();
 
 // Завдання 8, 9. Детальна помилка тільки в Local. Єгор Садковий.
 if (app.Environment.IsLocal())
