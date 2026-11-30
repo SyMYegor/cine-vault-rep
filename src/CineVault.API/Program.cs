@@ -1,9 +1,13 @@
 using CineVault.API.Extensions;
+using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
 [assembly: ApiController]
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ЛР9, завдання 4 і 5. Підключення провайдера Serilog. Єгор Садковий.
+builder.AddLogging();
 
 // Завдання 4. Виведення середовища. Єгор Садковий.
 var environment = builder.Environment.EnvironmentName;
@@ -16,6 +20,9 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+// ЛР9, завдання 6. Вимірювання HTTP-запитів і відповідей. Єгор Садковий.
+app.UseMiddleware<PerformanceLoggingMiddleware>();
 
 // Завдання 8, 9. Детальна помилка тільки в Local. Єгор Садковий.
 if (app.Environment.IsLocal())

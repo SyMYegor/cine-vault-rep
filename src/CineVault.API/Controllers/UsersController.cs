@@ -10,9 +10,15 @@ public class UsersController : ControllerBase
 {
     private readonly IUserRepository userRepository;
 
-    public UsersController(IUserRepository userRepository)
+    // ЛР9, завдання 3. Структуроване логування ідентифікаторів. Єгор Садковий.
+    private readonly ILogger<UsersController> logger;
+
+    public UsersController(
+        IUserRepository userRepository,
+        ILogger<UsersController> logger)
     {
         this.userRepository = userRepository;
+        this.logger = logger;
     }
 
     [HttpGet]
@@ -28,6 +34,8 @@ public class UsersController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<UserResponse>> GetUserById(int id)
     {
+        this.logger.LogInformation("User {UserId} requested.", id);
+
         var user = await this.userRepository.GetById(id);
 
         if (user is null)
