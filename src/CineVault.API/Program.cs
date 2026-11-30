@@ -5,6 +5,9 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// ЛР9, завдання 4 і 5. Підключення провайдера Serilog. Єгор Садковий.
+builder.AddLogging();
+
 // Завдання 4. Виведення середовища. Єгор Садковий.
 var environment = builder.Environment.EnvironmentName;
 Console.WriteLine($"=== Запуск у середовищі: {environment} ===");
