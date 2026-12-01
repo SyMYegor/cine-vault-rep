@@ -1,0 +1,9 @@
+{
+  "requestId": "lr11-user-update",
+  "clientName": "CineVault-LR11",
+  "data": {
+    "username": "cv-lr11-updated",
+    "email": "lr11-update@example.com",
+    "password": "Demo-LR11-Updated!"
+  }
+}

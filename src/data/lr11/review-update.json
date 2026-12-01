@@ -1,0 +1,10 @@
+{
+  "requestId": "lr11-review-update",
+  "clientName": "CineVault-LR11",
+  "data": {
+    "movieId": 1,
+    "userId": 1,
+    "rating": 4,
+    "comment": "LR11 updated review."
+  }
+}
