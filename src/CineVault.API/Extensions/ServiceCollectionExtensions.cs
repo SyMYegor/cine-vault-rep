@@ -5,6 +5,8 @@ using Microsoft.EntityFrameworkCore;
 using Asp.Versioning;
 using CineVault.API.Configurations;
 using Microsoft.Extensions.Options;
+using Mapster;
+using MapsterMapper;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace CineVault.API.Extensions;
@@ -42,6 +44,17 @@ public static class ServiceCollectionExtensions
 
         return services;
     }
+
+    // ЛР11, завдання 3. Реєстрація спільної конфігурації для Adapt та IMapper. Єгор Садковий.
+    public static IServiceCollection AddMapster(this IServiceCollection services, Type assemblyMarker)
+    {
+        var config = TypeAdapterConfig.GlobalSettings;
+        config.Scan(assemblyMarker.Assembly);
+        services.AddSingleton(config);
+        services.AddScoped<IMapper, ServiceMapper>();
+        return services;
+    }
+
     // ЛР8 завд 3. Версія з URL і групи API Explorer
     public static IServiceCollection AddApiVersioningWithApiExplorer(
         this IServiceCollection services)

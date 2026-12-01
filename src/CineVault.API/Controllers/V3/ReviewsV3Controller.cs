@@ -3,12 +3,15 @@ using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;
 using CineVault.API.Controllers.Requests;
 using CineVault.API.Controllers.Responses;
+using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
+using Mapster;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CineVault.API.Controllers.V3;
 
 // ЛР10, завдання 4. Уніфіковані запити й відповіді Reviews v3. Єгор Садковий.
+// ЛР11, завдання 4. Мапінг Reviews через Adapt. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("Reviews")]
 [Route("api/v{version:apiVersion}/reviews")]
@@ -20,7 +23,7 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
     public async Task<ActionResult<ApiResponse<ReviewResponse[]>>> GetAll([FromBody] ApiRequest request)
     {
         var items = await repository.GetAllWithDetails();
-        return ApiOk(items.Select(ReviewResponse.FromEntity).ToArray(), request);
+        return ApiOk(items.Adapt<ReviewResponse[]>(), request);
     }
 
     [HttpPost("{id:int}/get")]
@@ -31,7 +34,7 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
         var review = await repository.GetByIdWithDetails(id);
         return review is null
             ? ApiNotFound(request, "Review not found")
-            : ApiOk(ReviewResponse.FromEntity(review), request);
+            : ApiOk(review.Adapt<ReviewResponse>(), request);
     }
 
     [HttpPost]
@@ -46,11 +49,11 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
             return ApiBadRequest(request, "Movie or user not found for the review");
         }
 
-        var review = input.ToEntity();
+        var review = input.Adapt<Review>();
         review.Movie = movie;
         review.User = user;
         await repository.Create(review);
-        return ApiCreated(ReviewResponse.FromEntity(review), request, "Review created");
+        return ApiCreated(review.Adapt<ReviewResponse>(), request, "Review created");
     }
 
     [HttpPut("{id:int}")]
@@ -72,11 +75,11 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
             return ApiBadRequest(request, "Movie or user not found for the review");
         }
 
-        input.ApplyTo(review);
+        input.Adapt(review);
         review.Movie = movie;
         review.User = user;
         await repository.Update(review);
-        return ApiOk(ReviewResponse.FromEntity(review), request, "Review updated");
+        return ApiOk(review.Adapt<ReviewResponse>(), request, "Review updated");
     }
 
     [HttpDelete("{id:int}")]

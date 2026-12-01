@@ -1,0 +1,10 @@
+{
+  "requestId": "lr11-review-create",
+  "clientName": "CineVault-LR11",
+  "data": {
+    "movieId": 1,
+    "userId": 1,
+    "rating": 5,
+    "comment": "LR11 initial review."
+  }
+}
