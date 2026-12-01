@@ -3,12 +3,15 @@ using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;
 using CineVault.API.Controllers.Requests;
 using CineVault.API.Controllers.Responses;
+using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
+using Mapster;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CineVault.API.Controllers.V3;
 
 // ЛР10, завдання 4. Уніфіковані запити й відповіді Users v3. Єгор Садковий.
+// ЛР11, завдання 4. Мапінг Users через Adapt. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("Users")]
 [Route("api/v{version:apiVersion}/users")]
@@ -19,7 +22,7 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
     public async Task<ActionResult<ApiResponse<UserResponse[]>>> GetAll([FromBody] ApiRequest request)
     {
         var items = await repository.GetAll();
-        return ApiOk(items.Select(UserResponse.FromEntity).ToArray(), request);
+        return ApiOk(items.Adapt<UserResponse[]>(), request);
     }
 
     [HttpPost("{id:int}/get")]
@@ -30,7 +33,7 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
         var user = await repository.GetById(id);
         return user is null
             ? ApiNotFound(request, "User not found")
-            : ApiOk(UserResponse.FromEntity(user), request);
+            : ApiOk(user.Adapt<UserResponse>(), request);
     }
 
     [HttpPost]
@@ -38,9 +41,9 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
     public async Task<ActionResult<ApiResponse<UserResponse>>> Create([FromBody] ApiRequest<UserRequest> request)
     {
         var input = request.Data!;
-        var user = input.ToEntity();
+        var user = input.Adapt<User>();
         await repository.Create(user);
-        return ApiCreated(UserResponse.FromEntity(user), request, "User created");
+        return ApiCreated(user.Adapt<UserResponse>(), request, "User created");
     }
 
     [HttpPut("{id:int}")]
@@ -55,9 +58,9 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
         }
 
         var input = request.Data!;
-        input.ApplyTo(user);
+        input.Adapt(user);
         await repository.Update(user);
-        return ApiOk(UserResponse.FromEntity(user), request, "User updated");
+        return ApiOk(user.Adapt<UserResponse>(), request, "User updated");
     }
 
     [HttpDelete("{id:int}")]

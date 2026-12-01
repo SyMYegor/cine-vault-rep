@@ -2,10 +2,12 @@ using Asp.Versioning;
 using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;
 using Microsoft.AspNetCore.Mvc;
+using Mapster;
 
 namespace CineVault.API.Controllers.V3;
 
 // ЛР10, завдання 4. Середовище застосунку у відповіді v3. Єгор Садковий.
+// ЛР11, завдання 4. Мапінг даних середовища AppInfo. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("AppInfo")]
 [Route("api/v{version:apiVersion}/appinfo")]
@@ -14,7 +16,7 @@ public sealed class AppInfoV3Controller(IWebHostEnvironment environment) : BaseV
     [HttpPost("environment")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public ActionResult<ApiResponse<EnvironmentV3Response>> GetEnvironment([FromBody] ApiRequest request)
-        => ApiOk(new EnvironmentV3Response(environment.EnvironmentName, "3.0"), request);
+        => ApiOk(environment.Adapt<IWebHostEnvironment, EnvironmentV3Response>(), request);
 }
 
 public sealed record EnvironmentV3Response(string Environment, string ApiVersion);
