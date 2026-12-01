@@ -3,23 +3,26 @@ using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;
 using CineVault.API.Controllers.Requests;
 using CineVault.API.Controllers.Responses;
+using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
+using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CineVault.API.Controllers.V3;
 
 // ЛР10, завдання 4. Уніфіковані запити й відповіді Movies v3. Єгор Садковий.
+// ЛР11, завдання 4. Мапінг Movies через IMapper із DI. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
-public sealed class MoviesV3Controller(IMovieRepository repository) : BaseV3Controller
+public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<MovieResponse[]>>> GetAll([FromBody] ApiRequest request)
     {
         var items = await repository.GetAll();
-        return ApiOk(items.Select(MovieResponse.FromEntity).ToArray(), request);
+        return ApiOk(mapper.Map<MovieResponse[]>(items), request);
     }
 
     [HttpPost("{id:int}/get")]
@@ -30,17 +33,16 @@ public sealed class MoviesV3Controller(IMovieRepository repository) : BaseV3Cont
         var movie = await repository.GetById(id);
         return movie is null
             ? ApiNotFound(request, "Movie not found")
-            : ApiOk(MovieResponse.FromEntity(movie), request);
+            : ApiOk(mapper.Map<MovieResponse>(movie), request);
     }
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<ActionResult<ApiResponse<MovieResponse>>> Create([FromBody] ApiRequest<MovieRequest> request)
     {
-        var input = request.Data!;
-        var movie = input.ToEntity();
+        var movie = mapper.Map<Movie>(request.Data!);
         await repository.Create(movie);
-        return ApiCreated(MovieResponse.FromEntity(movie), request, "Movie created");
+        return ApiCreated(mapper.Map<MovieResponse>(movie), request, "Movie created");
     }
 
     [HttpPut("{id:int}")]
@@ -54,10 +56,9 @@ public sealed class MoviesV3Controller(IMovieRepository repository) : BaseV3Cont
             return ApiNotFound(request, "Movie not found");
         }
 
-        var input = request.Data!;
-        input.ApplyTo(movie);
+        mapper.Map(request.Data!, movie);
         await repository.Update(movie);
-        return ApiOk(MovieResponse.FromEntity(movie), request, "Movie updated");
+        return ApiOk(mapper.Map<MovieResponse>(movie), request, "Movie updated");
     }
 
     [HttpDelete("{id:int}")]
