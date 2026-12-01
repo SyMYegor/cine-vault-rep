@@ -2,9 +2,13 @@
 using CineVault.API.Controllers.Responses;
 using CineVault.API.Data.Interfaces;
 using Microsoft.AspNetCore.Mvc;
+using Asp.Versioning;
 
 namespace CineVault.API.Controllers;
 
+// Основа ЛР10. Маршрути v1 з ЛР8. Єгор Садковий.
+[ApiVersion(1.0, Deprecated = true)]
+[Route("api/v{version:apiVersion}/[controller]/[action]")]
 [Route("api/[controller]/[action]")]
 public sealed class ReviewsController : ControllerBase
 {

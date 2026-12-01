@@ -2,6 +2,10 @@
 using CineVault.API.Data.Interfaces;
 using CineVault.API.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
+using Asp.Versioning;
+using CineVault.API.Configurations;
+using Microsoft.Extensions.Options;
+using Swashbuckle.AspNetCore.SwaggerGen;
 
 namespace CineVault.API.Extensions;
 
@@ -13,7 +17,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<CineVaultDbContext>(options =>
         {
-            // Завдання 3. Читання конфігурації БД. Єгор Садковий.
+            // Завдання 3. Читання конфігурації БД. Єгор Садковий. ЦЕ ЛР7
             string? connectionString =
                 configuration.GetConnectionString("DefaultConnection");
 
@@ -35,6 +39,38 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IMovieRepository, MovieRepository>();
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IReviewRepository, ReviewRepository>();
+
+        return services;
+    }
+    // ЛР8 завд 3. Версія з URL і групи API Explorer
+    public static IServiceCollection AddApiVersioningWithApiExplorer(
+        this IServiceCollection services)
+    {
+        services.AddApiVersioning(options =>
+        {
+            options.DefaultApiVersion = new ApiVersion(1, 0);
+            options.ReportApiVersions = true;
+            options.AssumeDefaultVersionWhenUnspecified = true;
+            options.ApiVersionReader = new UrlSegmentApiVersionReader();
+        })
+        .AddMvc()
+        .AddApiExplorer(options =>
+        {
+            options.GroupNameFormat = "'v'VVV";
+            options.SubstituteApiVersionInUrl = true;
+        });
+
+        return services;
+    }
+
+    // ЛР8 завд 3. Реєстрація Swagger з окремими версіями
+    public static IServiceCollection AddSwaggerWithOptions(
+        this IServiceCollection services)
+    {
+        services.AddEndpointsApiExplorer();
+        services.AddSwaggerGen();
+        services.AddTransient<IConfigureOptions<SwaggerGenOptions>,
+            ConfigureSwaggerOptions>();
 
         return services;
     }

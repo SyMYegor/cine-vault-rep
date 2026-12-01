@@ -16,8 +16,9 @@ Console.WriteLine($"=== Запуск у середовищі: {environment} ==="
 builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddRepositories();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+// Основа ЛР10. Підключення версійності зі Swagger. Єгор Садковий.
+builder.Services.AddApiVersioningWithApiExplorer();
+builder.Services.AddSwaggerWithOptions();
 
 var app = builder.Build();
 
@@ -51,8 +52,7 @@ else
 // Завдання 6. Swagger тільки в Development. Єгор Садковий.
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.UseSwaggerWithOptions();
 }
 
 app.UseHttpsRedirection();
