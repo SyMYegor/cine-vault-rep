@@ -1,0 +1,9 @@
+{
+  "requestId": "lr10-movie-create",
+  "clientName": "CineVault-LR10",
+  "data": {
+    "title": "Interstellar",
+    "releaseDate": "2014-11-07",
+    "genre": "Science fiction"
+  }
+}
