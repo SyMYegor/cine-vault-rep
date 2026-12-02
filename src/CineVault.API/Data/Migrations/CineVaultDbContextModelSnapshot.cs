@@ -22,6 +22,29 @@ namespace CineVault.API.Data.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("CineVault.API.Data.Entities.Actor", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Biography")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("BirthDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Actors");
+                });
+
             modelBuilder.Entity("CineVault.API.Data.Entities.Comment", b =>
                 {
                     b.Property<int>("Id")
@@ -111,6 +134,21 @@ namespace CineVault.API.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Movies");
+                });
+
+            modelBuilder.Entity("CineVault.API.Data.Entities.MovieActor", b =>
+                {
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ActorId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MovieId", "ActorId");
+
+                    b.HasIndex("ActorId");
+
+                    b.ToTable("MovieActors");
                 });
 
             modelBuilder.Entity("CineVault.API.Data.Entities.Review", b =>
@@ -212,6 +250,25 @@ namespace CineVault.API.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("CineVault.API.Data.Entities.MovieActor", b =>
+                {
+                    b.HasOne("CineVault.API.Data.Entities.Actor", "Actor")
+                        .WithMany("MovieActors")
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+
+                    b.HasOne("CineVault.API.Data.Entities.Movie", "Movie")
+                        .WithMany("MovieActors")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+
+                    b.Navigation("Actor");
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("CineVault.API.Data.Entities.Review", b =>
                 {
                     b.HasOne("CineVault.API.Data.Entities.Movie", "Movie")
@@ -231,6 +288,11 @@ namespace CineVault.API.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("CineVault.API.Data.Entities.Actor", b =>
+                {
+                    b.Navigation("MovieActors");
+                });
+
             modelBuilder.Entity("CineVault.API.Data.Entities.Comment", b =>
                 {
                     b.Navigation("Likes");
@@ -238,6 +300,8 @@ namespace CineVault.API.Data.Migrations
 
             modelBuilder.Entity("CineVault.API.Data.Entities.Movie", b =>
                 {
+                    b.Navigation("MovieActors");
+
                     b.Navigation("Reviews");
                 });
 

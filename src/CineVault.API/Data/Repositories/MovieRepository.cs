@@ -44,6 +44,7 @@ public sealed class MovieRepository : IMovieRepository
         // ЛР12, завдання 4. Підвантаження залежних відгуків та коментарів. Єгор Садковий.
         await this.cineVaultDbContext.Entry(movie).Collection(item => item.Reviews).Query()
             .Include(review => review.Comments).ThenInclude(comment => comment.Likes).LoadAsync();
+        await this.cineVaultDbContext.Entry(movie).Collection(item => item.MovieActors).LoadAsync();
         this.cineVaultDbContext.Movies.Remove(movie);
         await this.cineVaultDbContext.SaveChangesAsync();
     }

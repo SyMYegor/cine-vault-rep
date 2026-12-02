@@ -64,7 +64,8 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
             {
                 if (movies.TryGetValue(id, out var movie) && !reviewedIds.Contains(id))
                 {
-                    context.Movies.Remove(movie);
+                    await context.Entry(movie).Collection(item => item.MovieActors).LoadAsync(cancellationToken);
+                context.Movies.Remove(movie);
                     result.DeletedIds.Add(id);
                     continue;
                 }

@@ -5,6 +5,8 @@ namespace CineVault.API.Data.Entities;
 public sealed class CineVaultDbContext : DbContext
 {
     public DbSet<Movie> Movies => Set<Movie>();
+    public DbSet<Actor> Actors => Set<Actor>();
+    public DbSet<MovieActor> MovieActors => Set<MovieActor>();
     public DbSet<Review> Reviews => Set<Review>();
     public DbSet<User> Users => Set<User>();
 
@@ -23,6 +25,7 @@ public sealed class CineVaultDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.Entity<MovieActor>().HasKey(link => new { link.MovieId, link.ActorId });
 
         // ЛР13, завдання 1. Каскадне видалення відстежених записів без кількох каскадних шляхів у SQL Server. Єгор Садковий.
         foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))

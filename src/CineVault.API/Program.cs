@@ -22,6 +22,7 @@ builder.Services.AddControllers();
 builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
     RegisteredUserAuthenticationHandler.SchemeName, _ => { });
 builder.Services.AddScoped<MovieService>();
+builder.Services.AddScoped<ActorService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<CineVaultWriteGate>();
 builder.Services.AddScoped<CommentService>();
