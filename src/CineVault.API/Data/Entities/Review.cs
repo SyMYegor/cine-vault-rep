@@ -10,4 +10,6 @@ public sealed class Review
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public Movie? Movie { get; set; }
     public User? User { get; set; }
+    // ЛР12, завдання 4. Зв’язок із коментарями. Єгор Садковий.
+    public ICollection<Comment> Comments { get; set; } = [];
 }

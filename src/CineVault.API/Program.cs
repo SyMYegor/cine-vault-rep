@@ -18,6 +18,8 @@ builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<UserService>();
+builder.Services.AddSingleton<CineVaultWriteGate>();
+builder.Services.AddScoped<CommentService>();
 builder.Services.AddRepositories();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
 builder.Services.AddMapster(typeof(Program));

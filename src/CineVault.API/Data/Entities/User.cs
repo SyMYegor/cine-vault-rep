@@ -9,4 +9,6 @@ public sealed class User
     // ЛР12, завдання 2. Дата реєстрації для пошуку користувачів. Єгор Садковий.
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public ICollection<Review> Reviews { get; set; } = [];
+    // ЛР12, завдання 4. Зв’язок із коментарями. Єгор Садковий.
+    public ICollection<Comment> Comments { get; set; } = [];
 }

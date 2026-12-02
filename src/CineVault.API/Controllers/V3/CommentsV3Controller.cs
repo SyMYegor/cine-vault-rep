@@ -1,0 +1,67 @@
+using Asp.Versioning;
+using CineVault.API.Common.Requests;
+using CineVault.API.Common.Responses;
+using CineVault.API.Controllers.Requests;
+using CineVault.API.Controllers.Responses;
+using CineVault.API.Services;
+using MapsterMapper;
+using Microsoft.AspNetCore.Mvc;
+
+namespace CineVault.API.Controllers.V3;
+
+// ЛР12, завдання 4. CRUD коментарів з уніфікованими відповідями v3. Єгор Садковий.
+[ApiVersion(3.0)]
+[ControllerName("Comments")]
+[Route("api/v{version:apiVersion}/comments")]
+public sealed class CommentsV3Controller(CommentService service, IMapper mapper) : BaseV3Controller
+{
+    [HttpPost("list")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<List<CommentResponse>>>> GetAll([FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => ApiOk(mapper.Map<List<CommentResponse>>(await service.GetAllAsync(cancellationToken)), request);
+
+    [HttpPost("{id:int}/get")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CommentResponse>>> GetById(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+    {
+        var comment = await service.GetByIdAsync(id, cancellationToken);
+        return comment is null
+            ? ApiNotFound(request, "Comment not found")
+            : ApiOk(mapper.Map<CommentResponse>(comment), request);
+    }
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    public async Task<ActionResult<ApiResponse<CommentResponse>>> Create(
+        [FromBody] ApiRequest<CreateCommentRequest> request, CancellationToken cancellationToken)
+    {
+        var comment = await service.CreateAsync(request.Data!, cancellationToken);
+        return comment is null
+            ? ApiBadRequest(request, "Review or user not found for the comment")
+            : ApiCreated(mapper.Map<CommentResponse>(comment), request, "Comment created");
+    }
+
+    [HttpPut("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<CommentResponse>>> Update(int id,
+        [FromBody] ApiRequest<UpdateCommentRequest> request, CancellationToken cancellationToken)
+    {
+        var comment = await service.UpdateAsync(id, request.Data!, cancellationToken);
+        return comment is null
+            ? ApiNotFound(request, "Comment not found")
+            : ApiOk(mapper.Map<CommentResponse>(comment), request, "Comment updated");
+    }
+
+    [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => await service.DeleteAsync(id, cancellationToken)
+            ? ApiOk<object?>(null, request, "Comment deleted")
+            : ApiNotFound(request, "Comment not found");
+}

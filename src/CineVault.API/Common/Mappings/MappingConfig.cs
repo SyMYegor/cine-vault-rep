@@ -41,6 +41,14 @@ public sealed class MappingConfig : IRegister
         // ЛР12, завдання 2. Мапінг користувача у результат пошуку. Єгор Садковий.
         config.NewConfig<User, UserSearchResponse>();
 
+        // ЛР12, завдання 4. Мапінг створення, редагування та читання коментарів. Єгор Садковий.
+        config.NewConfig<CreateCommentRequest, Comment>()
+            .Ignore(dest => dest.Id, dest => dest.CreatedAt, dest => dest.User, dest => dest.Review);
+        config.NewConfig<UpdateCommentRequest, Comment>()
+            .Ignore(dest => dest.Id, dest => dest.CreatedAt, dest => dest.UserId, dest => dest.ReviewId,
+                dest => dest.User, dest => dest.Review);
+        config.NewConfig<Comment, CommentResponse>();
+
         config.NewConfig<IWebHostEnvironment, EnvironmentV3Response>()
             .MapToConstructor(true)
             .Map(dest => dest.Environment, src => src.EnvironmentName)

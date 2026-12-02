@@ -17,7 +17,7 @@ namespace CineVault.API.Controllers.V3;
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
 public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper,
-    MovieService service) : BaseV3Controller
+    MovieService service, CineVaultWriteGate writeGate) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -89,15 +89,17 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request)
-    {
-        var movie = await repository.GetById(id);
-        if (movie is null)
+    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
         {
-            return ApiNotFound(request, "Movie not found");
-        }
+            var movie = await repository.GetById(id);
+            if (movie is null)
+            {
+                return ApiNotFound(request, "Movie not found");
+            }
 
-        await repository.Delete(movie);
-        return ApiOk<object?>(null, request, "Movie deleted");
-    }
+            await repository.Delete(movie);
+            return ApiOk<object?>(null, request, "Movie deleted");
+        }, cancellationToken);
 }

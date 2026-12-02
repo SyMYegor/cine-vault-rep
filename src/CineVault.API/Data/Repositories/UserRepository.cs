@@ -37,6 +37,10 @@ public sealed class UserRepository : IUserRepository
 
     public async Task Delete(User user)
     {
+        // ЛР12, завдання 4. Підвантаження залежних відгуків та коментарів. Єгор Садковий.
+        await this.cineVaultDbContext.Entry(user).Collection(item => item.Comments).LoadAsync();
+        await this.cineVaultDbContext.Entry(user).Collection(item => item.Reviews).Query()
+            .Include(review => review.Comments).LoadAsync();
         this.cineVaultDbContext.Users.Remove(user);
         await this.cineVaultDbContext.SaveChangesAsync();
     }

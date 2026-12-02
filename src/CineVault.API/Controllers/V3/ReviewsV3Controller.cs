@@ -7,6 +7,7 @@ using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using CineVault.API.Services;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -16,7 +17,7 @@ namespace CineVault.API.Controllers.V3;
 [ControllerName("Reviews")]
 [Route("api/v{version:apiVersion}/reviews")]
 public sealed class ReviewsV3Controller(IReviewRepository repository,
-    IMovieRepository movies, IUserRepository users) : BaseV3Controller
+    IMovieRepository movies, IUserRepository users, CineVaultWriteGate writeGate) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -85,15 +86,17 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request)
-    {
-        var review = await repository.GetByIdWithDetails(id);
-        if (review is null)
+    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
         {
-            return ApiNotFound(request, "Review not found");
-        }
+            var review = await repository.GetByIdWithDetails(id);
+            if (review is null)
+            {
+                return ApiNotFound(request, "Review not found");
+            }
 
-        await repository.Delete(review);
-        return ApiOk<object?>(null, request, "Review deleted");
-    }
+            await repository.Delete(review);
+            return ApiOk<object?>(null, request, "Review deleted");
+        }, cancellationToken);
 }

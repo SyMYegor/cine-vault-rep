@@ -16,7 +16,7 @@ namespace CineVault.API.Controllers.V3;
 [ApiVersion(3.0)]
 [ControllerName("Users")]
 [Route("api/v{version:apiVersion}/users")]
-public sealed class UsersV3Controller(IUserRepository repository, UserService service) : BaseV3Controller
+public sealed class UsersV3Controller(IUserRepository repository, UserService service, CineVaultWriteGate writeGate) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -74,15 +74,17 @@ public sealed class UsersV3Controller(IUserRepository repository, UserService se
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request)
-    {
-        var user = await repository.GetById(id);
-        if (user is null)
+    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
         {
-            return ApiNotFound(request, "User not found");
-        }
+            var user = await repository.GetById(id);
+            if (user is null)
+            {
+                return ApiNotFound(request, "User not found");
+            }
 
-        await repository.Delete(user);
-        return ApiOk<object?>(null, request, "User deleted");
-    }
+            await repository.Delete(user);
+            return ApiOk<object?>(null, request, "User deleted");
+        }, cancellationToken);
 }
