@@ -7,6 +7,7 @@ using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
+using CineVault.API.Services;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -15,7 +16,8 @@ namespace CineVault.API.Controllers.V3;
 [ApiVersion(3.0)]
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
-public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper) : BaseV3Controller
+public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper,
+    MovieService service) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -34,6 +36,22 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return movie is null
             ? ApiNotFound(request, "Movie not found")
             : ApiOk(mapper.Map<MovieResponse>(movie), request);
+    }
+
+    // ЛР12, завдання 1. Масове створення фільмів v3. Єгор Садковий.
+    [HttpPost("bulk")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    public async Task<ActionResult<ApiResponse<List<MovieCreatedResponse>>>> BulkCreate(
+        [FromBody] ApiRequest<List<CreateMovieRequest>> request, CancellationToken cancellationToken)
+    {
+        var input = request.Data!;
+        if (input.Count == 0 || input.Any(item => item is null))
+        {
+            return ApiBadRequest(request, "Supply a non-empty list of movies");
+        }
+
+        var created = await service.BulkCreateAsync(input, cancellationToken);
+        return ApiCreated(created, request, "Movies created successfully");
     }
 
     [HttpPost]

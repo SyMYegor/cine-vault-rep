@@ -1,4 +1,5 @@
 using CineVault.API.Extensions;
+using CineVault.API.Services;
 using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +16,7 @@ Console.WriteLine($"=== Запуск у середовищі: {environment} ==="
 
 builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
+builder.Services.AddScoped<MovieService>();
 builder.Services.AddRepositories();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
 builder.Services.AddMapster(typeof(Program));

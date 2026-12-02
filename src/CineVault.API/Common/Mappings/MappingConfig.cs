@@ -33,6 +33,11 @@ public sealed class MappingConfig : IRegister
             .Map(dest => dest.MovieTitle, src => src.Movie!.Title)
             .Map(dest => dest.Username, src => src.User!.Username);
 
+        // ЛР12, завдання 1. Мапінг елементів масового створення. Єгор Садковий.
+        config.NewConfig<CreateMovieRequest, Movie>()
+            .Ignore(dest => dest.Id, dest => dest.Reviews);
+        config.NewConfig<Movie, MovieCreatedResponse>();
+
         config.NewConfig<IWebHostEnvironment, EnvironmentV3Response>()
             .MapToConstructor(true)
             .Map(dest => dest.Environment, src => src.EnvironmentName)
