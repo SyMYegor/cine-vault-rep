@@ -81,7 +81,7 @@ public static class ServiceCollectionExtensions
         this IServiceCollection services)
     {
         services.AddEndpointsApiExplorer();
-        services.AddSwaggerGen();
+        services.AddSwaggerGen(options => options.DocumentFilter<CommentLikeSecurityDocumentFilter>());
         services.AddTransient<IConfigureOptions<SwaggerGenOptions>,
             ConfigureSwaggerOptions>();
 

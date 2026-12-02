@@ -1,0 +1,10 @@
+{
+  "requestId": "lr12-review-create",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "movieId": 1,
+    "userId": 1,
+    "rating": 8,
+    "comment": "First rating for Lumen"
+  }
+}

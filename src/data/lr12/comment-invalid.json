@@ -1,0 +1,9 @@
+{
+  "requestId": "lr12-comment-invalid",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "userId": 2,
+    "reviewId": 1,
+    "text": "Rating intentionally omitted"
+  }
+}

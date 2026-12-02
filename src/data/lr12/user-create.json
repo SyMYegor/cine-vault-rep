@@ -1,0 +1,9 @@
+{
+  "requestId": "lr12-user-create",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "username": "lr12-zeta",
+    "email": "zeta@example.test",
+    "password": "Demo-LR12-Zeta!"
+  }
+}

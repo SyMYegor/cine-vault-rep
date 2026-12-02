@@ -7,6 +7,7 @@ using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
+using CineVault.API.Services;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -15,7 +16,8 @@ namespace CineVault.API.Controllers.V3;
 [ApiVersion(3.0)]
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
-public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper) : BaseV3Controller
+public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper,
+    MovieService service, CineVaultWriteGate writeGate) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -36,13 +38,38 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
             : ApiOk(mapper.Map<MovieResponse>(movie), request);
     }
 
+    // ЛР12, завдання 1. Масове створення фільмів v3. Єгор Садковий.
+    [HttpPost("bulk")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    public async Task<ActionResult<ApiResponse<List<MovieCreatedResponse>>>> BulkCreate(
+        [FromBody] ApiRequest<List<CreateMovieRequest>> request, CancellationToken cancellationToken)
+    {
+        var input = request.Data!;
+        if (input.Count == 0 || input.Any(item => item is null))
+        {
+            return ApiBadRequest(request, "Supply a non-empty list of movies");
+        }
+
+        var created = await service.BulkCreateAsync(input, cancellationToken);
+        return ApiCreated(created, request, "Movies created successfully");
+    }
+
+    // ЛР12, завдання 3. Пошук фільмів v3. Єгор Садковий.
+    [HttpPost("search")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<MovieResponse>>>> Search(
+        [FromBody] ApiRequest<MovieSearchRequest> request, CancellationToken cancellationToken)
+        => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Movies found");
+
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<MovieResponse>>> Create([FromBody] ApiRequest<MovieRequest> request)
+    public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<MovieRequest> request)
     {
         var movie = mapper.Map<Movie>(request.Data!);
         await repository.Create(movie);
-        return ApiCreated(mapper.Map<MovieResponse>(movie), request, "Movie created");
+        return ApiCreated(movie.Id, request, "Movie created");
     }
 
     [HttpPut("{id:int}")]
@@ -61,18 +88,32 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return ApiOk(mapper.Map<MovieResponse>(movie), request, "Movie updated");
     }
 
+    // ЛР12, завдання 7. Масове видалення з попередженнями у відповіді v3. Єгор Садковий.
+    [HttpDelete("bulk")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<BulkMovieDeleteResponse>>> BulkDelete(
+        [FromBody] ApiRequest<List<int>> request, CancellationToken cancellationToken)
+    {
+        if (request.Data!.Count == 0)
+            return ApiBadRequest(request, "Supply a non-empty list of movie IDs");
+
+        return ApiOk(await service.BulkDeleteAsync(request.Data, cancellationToken), request, "Bulk delete completed");
+    }
+
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request)
-    {
-        var movie = await repository.GetById(id);
-        if (movie is null)
+    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
         {
-            return ApiNotFound(request, "Movie not found");
-        }
+            var movie = await repository.GetById(id);
+            if (movie is null)
+            {
+                return ApiNotFound(request, "Movie not found");
+            }
 
-        await repository.Delete(movie);
-        return ApiOk<object?>(null, request, "Movie deleted");
-    }
+            await repository.Delete(movie);
+            return ApiOk<object?>(null, request, "Movie deleted");
+        }, cancellationToken);
 }

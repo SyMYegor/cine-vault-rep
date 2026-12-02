@@ -1,0 +1,82 @@
+using CineVault.API.Controllers.Requests;
+using CineVault.API.Controllers.Responses;
+using CineVault.API.Data.Entities;
+using MapsterMapper;
+using CineVault.API.Common.Responses;
+using Microsoft.EntityFrameworkCore;
+
+namespace CineVault.API.Services;
+
+public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger,
+    CineVaultWriteGate writeGate)
+{
+    // ЛР12, завдання 3. Пошук фільмів за поєднанням критеріїв. Єгор Садковий.
+    public async Task<PagedResult<MovieResponse>> SearchAsync(MovieSearchRequest filter,
+        CancellationToken cancellationToken)
+    {
+        var query = context.Movies.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filter.Genre))
+            query = query.Where(movie => movie.Genre != null && movie.Genre.Contains(filter.Genre));
+        if (!string.IsNullOrWhiteSpace(filter.Title))
+            query = query.Where(movie => movie.Title.Contains(filter.Title));
+        if (!string.IsNullOrWhiteSpace(filter.Director))
+            query = query.Where(movie => movie.Director != null && movie.Director.Contains(filter.Director));
+        if (filter.YearFrom is { } yearFrom)
+            query = query.Where(movie => movie.ReleaseDate.HasValue && movie.ReleaseDate.Value.Year >= yearFrom);
+        if (filter.YearTo is { } yearTo)
+            query = query.Where(movie => movie.ReleaseDate.HasValue && movie.ReleaseDate.Value.Year <= yearTo);
+        if (filter.MinRating is { } minimum)
+            query = query.Where(movie => (movie.Reviews.Average(review => (double?)review.Rating) ?? 0) >= minimum);
+
+        var sorted = query.Include(movie => movie.Reviews).OrderBy(movie => movie.Title).ThenBy(movie => movie.Id);
+        var result = await PagedResult<MovieResponse>.ReadAsync(sorted,
+            filter.Page, filter.PageSize, mapper.Map<List<MovieResponse>>, cancellationToken);
+        logger.LogInformation("Movie search: genre {Genre}, title {Title}, director {Director}, " +
+            "years {YearFrom}-{YearTo}, minimum rating {MinRating}, page {Page}, size {PageSize}, total {Total}",
+            filter.Genre, filter.Title, filter.Director, filter.YearFrom, filter.YearTo, filter.MinRating,
+            result.Page, result.PageSize, result.Total);
+        return result;
+    }
+
+    // ЛР12, завдання 1. Збереження колекції фільмів через EF Core. Єгор Садковий.
+    public async Task<List<MovieCreatedResponse>> BulkCreateAsync(List<CreateMovieRequest> requests,
+        CancellationToken cancellationToken)
+    {
+        var movies = mapper.Map<List<Movie>>(requests);
+        await context.Movies.AddRangeAsync(movies, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Bulk created {Count} movies", movies.Count);
+        return mapper.Map<List<MovieCreatedResponse>>(movies);
+    }
+
+    // ЛР12, завдання 7. Масове видалення фільмів без відгуків. Єгор Садковий.
+    public Task<BulkMovieDeleteResponse> BulkDeleteAsync(List<int> requestedIds, CancellationToken cancellationToken)
+        => writeGate.RunAsync(async () =>
+        {
+            var ids = requestedIds.Distinct().ToList();
+            var movies = await context.Movies.Where(movie => ids.Contains(movie.Id))
+                .ToDictionaryAsync(movie => movie.Id, cancellationToken);
+            var reviewedIds = await context.Reviews.Where(review => ids.Contains(review.MovieId))
+                .Select(review => review.MovieId).Distinct().ToHashSetAsync(cancellationToken);
+            var result = new BulkMovieDeleteResponse([], []);
+
+            foreach (var id in ids)
+            {
+                if (movies.TryGetValue(id, out var movie) && !reviewedIds.Contains(id))
+                {
+                    context.Movies.Remove(movie);
+                    result.DeletedIds.Add(id);
+                    continue;
+                }
+
+                var message = movie is null ? "Movie not found" : "Movie has reviews";
+                result.Warnings.Add(new MovieDeleteWarning(id, message));
+                logger.LogWarning("Bulk delete skipped movie {MovieId}: {Reason}", id, message);
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Bulk deleted {Count} movies; {WarningCount} warnings",
+                result.DeletedIds.Count, result.Warnings.Count);
+            return result;
+        }, cancellationToken);
+}

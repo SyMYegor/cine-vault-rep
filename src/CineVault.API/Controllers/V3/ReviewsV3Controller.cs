@@ -7,6 +7,7 @@ using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using CineVault.API.Services;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -16,7 +17,7 @@ namespace CineVault.API.Controllers.V3;
 [ControllerName("Reviews")]
 [Route("api/v{version:apiVersion}/reviews")]
 public sealed class ReviewsV3Controller(IReviewRepository repository,
-    IMovieRepository movies, IUserRepository users) : BaseV3Controller
+    ReviewService service, CineVaultWriteGate writeGate) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -37,63 +38,59 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
             : ApiOk(review.Adapt<ReviewResponse>(), request);
     }
 
-    [HttpPost]
-    [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<ReviewResponse>>> Create([FromBody] ApiRequest<ReviewRequest> request)
-    {
-        var input = request.Data!;
-        var movie = await movies.GetById(input.MovieId);
-        var user = await users.GetById(input.UserId);
-        if (movie is null || user is null)
-        {
-            return ApiBadRequest(request, "Movie or user not found for the review");
-        }
+    // ЛР12, завдання 6. Оновлення наявного відгуку для пари користувач/фільм. Єгор Садковий.
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
 
-        var review = input.Adapt<Review>();
-        review.Movie = movie;
-        review.User = user;
-        await repository.Create(review);
-        return ApiCreated(review.Adapt<ReviewResponse>(), request, "Review created");
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<ReviewRequest> request,
+        CancellationToken cancellationToken)
+    {
+        var result = await service.SaveAsync(null, request.Data!, cancellationToken);
+        if (result.Review is null)
+            return ReviewWriteError(result.Status, request);
+
+        var data = result.Review.Id;
+        return result.Status == ReviewWriteStatus.Created
+            ? ApiCreated(data, request, "Review created")
+            : ApiOk(data, request, "Review updated");
     }
 
     [HttpPut("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<ReviewResponse>>> Update(int id, [FromBody] ApiRequest<ReviewRequest> request)
+    public async Task<ActionResult<ApiResponse<ReviewResponse>>> Update(int id,
+        [FromBody] ApiRequest<ReviewRequest> request, CancellationToken cancellationToken)
     {
-        var review = await repository.GetByIdWithDetails(id);
-        if (review is null)
-        {
-            return ApiNotFound(request, "Review not found");
-        }
-
-        var input = request.Data!;
-        var movie = await movies.GetById(input.MovieId);
-        var user = await users.GetById(input.UserId);
-        if (movie is null || user is null)
-        {
-            return ApiBadRequest(request, "Movie or user not found for the review");
-        }
-
-        input.Adapt(review);
-        review.Movie = movie;
-        review.User = user;
-        await repository.Update(review);
-        return ApiOk(review.Adapt<ReviewResponse>(), request, "Review updated");
+        var result = await service.SaveAsync(id, request.Data!, cancellationToken);
+        return result.Review is null
+            ? ReviewWriteError(result.Status, request)
+            : ApiOk(result.Review.Adapt<ReviewResponse>(), request, "Review updated");
     }
+
+    private static ObjectResult ReviewWriteError(ReviewWriteStatus status, ApiRequest request)
+        => status switch
+        {
+            ReviewWriteStatus.NotFound => ApiNotFound(request, "Review not found"),
+            ReviewWriteStatus.InvalidRating => ApiBadRequest(request, "Rating must be between 1 and 10"),
+            _ => ApiBadRequest(request, "Movie or user not found for the review")
+        };
 
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request)
-    {
-        var review = await repository.GetByIdWithDetails(id);
-        if (review is null)
+    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
         {
-            return ApiNotFound(request, "Review not found");
-        }
+            var review = await repository.GetByIdWithDetails(id);
+            if (review is null)
+            {
+                return ApiNotFound(request, "Review not found");
+            }
 
-        await repository.Delete(review);
-        return ApiOk<object?>(null, request, "Review deleted");
-    }
+            await repository.Delete(review);
+            return ApiOk<object?>(null, request, "Review deleted");
+        }, cancellationToken);
 }

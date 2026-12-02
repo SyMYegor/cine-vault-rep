@@ -1,4 +1,7 @@
+using CineVault.API.Configurations;
+using Microsoft.AspNetCore.Authentication;
 using CineVault.API.Extensions;
+using CineVault.API.Services;
 using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
@@ -15,6 +18,14 @@ Console.WriteLine($"=== Запуск у середовищі: {environment} ==="
 
 builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
+// ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
+builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
+    RegisteredUserAuthenticationHandler.SchemeName, _ => { });
+builder.Services.AddScoped<MovieService>();
+builder.Services.AddScoped<UserService>();
+builder.Services.AddSingleton<CineVaultWriteGate>();
+builder.Services.AddScoped<CommentService>();
+builder.Services.AddScoped<ReviewService>();
 builder.Services.AddRepositories();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
 builder.Services.AddMapster(typeof(Program));

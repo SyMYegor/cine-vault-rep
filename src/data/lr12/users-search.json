@@ -1,0 +1,12 @@
+{
+  "requestId": "lr12-users-search",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "username": "lr12-",
+    "email": "example.test",
+    "createdAfter": "2020-01-01T00:00:00Z",
+    "sortBy": "email",
+    "page": 2,
+    "pageSize": 1
+  }
+}

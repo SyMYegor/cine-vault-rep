@@ -1,0 +1,8 @@
+{
+  "requestId": "lr12-comment-update",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "rating": 9,
+    "text": "Revised comment about the review"
+  }
+}

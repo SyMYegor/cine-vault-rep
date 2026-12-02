@@ -7,6 +7,7 @@ using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using CineVault.API.Services;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -15,7 +16,7 @@ namespace CineVault.API.Controllers.V3;
 [ApiVersion(3.0)]
 [ControllerName("Users")]
 [Route("api/v{version:apiVersion}/users")]
-public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Controller
+public sealed class UsersV3Controller(IUserRepository repository, UserService service, CineVaultWriteGate writeGate) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -36,14 +37,23 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
             : ApiOk(user.Adapt<UserResponse>(), request);
     }
 
+    // ЛР12, завдання 2. Пошук користувачів v3. Єгор Садковий.
+    [HttpPost("search")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<UserSearchResponse>>>> Search(
+        [FromBody] ApiRequest<UserSearchRequest> request, CancellationToken cancellationToken)
+        => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Users found");
+
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<UserResponse>>> Create([FromBody] ApiRequest<UserRequest> request)
+    public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<UserRequest> request)
     {
         var input = request.Data!;
         var user = input.Adapt<User>();
         await repository.Create(user);
-        return ApiCreated(user.Adapt<UserResponse>(), request, "User created");
+        return ApiCreated(user.Id, request, "User created");
     }
 
     [HttpPut("{id:int}")]
@@ -66,15 +76,17 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request)
-    {
-        var user = await repository.GetById(id);
-        if (user is null)
+    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
+        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
         {
-            return ApiNotFound(request, "User not found");
-        }
+            var user = await repository.GetById(id);
+            if (user is null)
+            {
+                return ApiNotFound(request, "User not found");
+            }
 
-        await repository.Delete(user);
-        return ApiOk<object?>(null, request, "User deleted");
-    }
+            await repository.Delete(user);
+            return ApiOk<object?>(null, request, "User deleted");
+        }, cancellationToken);
 }

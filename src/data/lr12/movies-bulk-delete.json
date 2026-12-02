@@ -1,0 +1,10 @@
+{
+  "requestId": "lr12-movies-bulk-delete",
+  "clientName": "CineVault-LR12",
+  "data": [
+    1,
+    2,
+    3,
+    999999
+  ]
+}

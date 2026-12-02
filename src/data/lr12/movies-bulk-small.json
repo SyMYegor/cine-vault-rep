@@ -1,0 +1,24 @@
+{
+  "requestId": "lr12-movies-bulk-small",
+  "clientName": "CineVault-LR12",
+  "data": [
+    {
+      "title": "Signal from Lumen",
+      "releaseDate": "2021-03-14",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Blue Harbor",
+      "releaseDate": "2020-09-22",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Lumen After Midnight",
+      "releaseDate": "2023-05-18",
+      "genre": "Thriller",
+      "director": "Ada North"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "requestId": "lr12-review-update",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "movieId": 1,
+    "userId": 1,
+    "rating": 10,
+    "comment": "Final rating for Lumen"
+  }
+}
