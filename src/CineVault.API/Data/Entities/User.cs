@@ -6,5 +6,7 @@ public sealed class User
     public required string Username { get; set; }
     public required string Email { get; set; }
     public required string Password { get; set; }
+    // ЛР12, завдання 2. Дата реєстрації для пошуку користувачів. Єгор Садковий.
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
     public ICollection<Review> Reviews { get; set; } = [];
 }

@@ -20,7 +20,7 @@ public sealed class MappingConfig : IRegister
             .Map(dest => dest.ReviewCount, src => src.Reviews.Count);
 
         config.NewConfig<UserRequest, User>()
-            .Ignore(dest => dest.Id, dest => dest.Reviews)
+            .Ignore(dest => dest.Id, dest => dest.Reviews, dest => dest.CreatedAt)
             .IgnoreIf((src, dest) => dest.Password != null && string.IsNullOrWhiteSpace(src.Password),
                 dest => dest.Password);
 
@@ -37,6 +37,9 @@ public sealed class MappingConfig : IRegister
         config.NewConfig<CreateMovieRequest, Movie>()
             .Ignore(dest => dest.Id, dest => dest.Reviews);
         config.NewConfig<Movie, MovieCreatedResponse>();
+
+        // ЛР12, завдання 2. Мапінг користувача у результат пошуку. Єгор Садковий.
+        config.NewConfig<User, UserSearchResponse>();
 
         config.NewConfig<IWebHostEnvironment, EnvironmentV3Response>()
             .MapToConstructor(true)

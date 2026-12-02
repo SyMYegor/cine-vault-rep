@@ -7,6 +7,7 @@ using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
+using CineVault.API.Services;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -15,7 +16,7 @@ namespace CineVault.API.Controllers.V3;
 [ApiVersion(3.0)]
 [ControllerName("Users")]
 [Route("api/v{version:apiVersion}/users")]
-public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Controller
+public sealed class UsersV3Controller(IUserRepository repository, UserService service) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -35,6 +36,13 @@ public sealed class UsersV3Controller(IUserRepository repository) : BaseV3Contro
             ? ApiNotFound(request, "User not found")
             : ApiOk(user.Adapt<UserResponse>(), request);
     }
+
+    // ЛР12, завдання 2. Пошук користувачів v3. Єгор Садковий.
+    [HttpPost("search")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<UserSearchResponse>>>> Search(
+        [FromBody] ApiRequest<UserSearchRequest> request, CancellationToken cancellationToken)
+        => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Users found");
 
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]

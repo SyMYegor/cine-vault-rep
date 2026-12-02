@@ -17,6 +17,7 @@ Console.WriteLine($"=== Запуск у середовищі: {environment} ==="
 builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
 builder.Services.AddScoped<MovieService>();
+builder.Services.AddScoped<UserService>();
 builder.Services.AddRepositories();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
 builder.Services.AddMapster(typeof(Program));
