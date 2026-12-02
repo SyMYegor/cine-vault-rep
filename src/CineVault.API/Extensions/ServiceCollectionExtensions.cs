@@ -13,13 +13,13 @@ namespace CineVault.API.Extensions;
 
 public static class ServiceCollectionExtensions
 {
+    // ЛР13, завдання 1. Підключення до SQL Server через конфігурацію. Єгор Садковий.
     public static IServiceCollection AddCineVaultDbContext(
         this IServiceCollection services,
         IConfiguration configuration)
     {
         services.AddDbContext<CineVaultDbContext>(options =>
         {
-            // Завдання 3. Читання конфігурації БД. Єгор Садковий. ЦЕ ЛР7
             string? connectionString =
                 configuration.GetConnectionString("DefaultConnection");
 
@@ -29,7 +29,7 @@ public static class ServiceCollectionExtensions
                     "Connection string is not configured");
             }
 
-            options.UseInMemoryDatabase(connectionString);
+            options.UseSqlServer(connectionString, sql => sql.UseCompatibilityLevel(160));
         });
 
         return services;

@@ -56,8 +56,8 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
             var ids = requestedIds.Distinct().ToList();
             var movies = await context.Movies.Where(movie => ids.Contains(movie.Id))
                 .ToDictionaryAsync(movie => movie.Id, cancellationToken);
-            var reviewedIds = await context.Reviews.Where(review => ids.Contains(review.MovieId))
-                .Select(review => review.MovieId).Distinct().ToHashSetAsync(cancellationToken);
+            var reviewedIds = (await context.Reviews.Where(review => ids.Contains(review.MovieId))
+                .Select(review => review.MovieId).Distinct().ToListAsync(cancellationToken)).ToHashSet();
             var result = new BulkMovieDeleteResponse([], []);
 
             foreach (var id in ids)

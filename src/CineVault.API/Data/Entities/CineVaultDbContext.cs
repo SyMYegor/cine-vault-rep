@@ -1,18 +1,18 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.Data.Entities;
 
 public sealed class CineVaultDbContext : DbContext
 {
-    public required DbSet<Movie> Movies { get; set; }
-    public required DbSet<Review> Reviews { get; set; }
-    public required DbSet<User> Users { get; set; }
+    public DbSet<Movie> Movies => Set<Movie>();
+    public DbSet<Review> Reviews => Set<Review>();
+    public DbSet<User> Users => Set<User>();
 
     // ЛР12, завдання 4. Колекція коментарів до відгуків. Єгор Садковий.
-    public required DbSet<Comment> Comments { get; set; }
+    public DbSet<Comment> Comments => Set<Comment>();
 
     // ЛР12, завдання 5. Колекція лайків. Єгор Садковий.
-    public required DbSet<CommentLike> CommentLikes { get; set; }
+    public DbSet<CommentLike> CommentLikes => Set<CommentLike>();
 
     public CineVaultDbContext(DbContextOptions<CineVaultDbContext> options)
         : base(options)
@@ -23,6 +23,10 @@ public sealed class CineVaultDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+
+        // ЛР13, завдання 1. Каскадне видалення відстежених записів без кількох каскадних шляхів у SQL Server. Єгор Садковий.
+        foreach (var foreignKey in modelBuilder.Model.GetEntityTypes().SelectMany(entity => entity.GetForeignKeys()))
+            foreignKey.DeleteBehavior = DeleteBehavior.ClientCascade;
         // ЛР12, завдання 6. Унікальна пара користувача й фільму в моделі EF Core. Єгор Садковий.
         modelBuilder.Entity<Review>().HasIndex(review => new { review.UserId, review.MovieId }).IsUnique();
         modelBuilder.Entity<CommentLike>().HasIndex(like => new { like.UserId, like.CommentId }).IsUnique();
