@@ -15,7 +15,7 @@ public sealed class MovieRepository : IMovieRepository
 
     public async Task<IReadOnlyList<Movie>> GetAll()
     {
-        return await this.cineVaultDbContext.Movies
+        return await this.cineVaultDbContext.Movies.AsNoTracking()
             .Include(m => m.Reviews)
             .ToListAsync();
     }

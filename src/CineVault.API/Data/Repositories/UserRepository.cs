@@ -15,7 +15,7 @@ public sealed class UserRepository : IUserRepository
 
     public async Task<IReadOnlyList<User>> GetAll()
     {
-        return await this.cineVaultDbContext.Users.ToListAsync();
+        return await this.cineVaultDbContext.Users.AsNoTracking().ToListAsync();
     }
 
     public async Task<User?> GetById(int id)

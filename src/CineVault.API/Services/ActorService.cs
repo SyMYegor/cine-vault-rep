@@ -19,9 +19,13 @@ public sealed class ActorService(CineVaultDbContext context, IMapper mapper, Cin
             .OrderBy(actor => actor.FullName).ThenBy(actor => actor.Id).Select(ToResponse),
             filter.Page, filter.PageSize, items => items, cancellationToken);
 
+    private static readonly Func<CineVaultDbContext, int, CancellationToken, Task<ActorResponse?>> ReadActor =
+        EF.CompileAsyncQuery((CineVaultDbContext context, int id, CancellationToken cancellationToken) =>
+            context.Actors.AsNoTracking().Where(actor => actor.Id == id)
+                .Select(ToResponse).FirstOrDefault());
+
     public Task<ActorResponse?> GetAsync(int id, CancellationToken cancellationToken)
-        => context.Actors.AsNoTracking().Where(actor => actor.Id == id)
-            .Select(ToResponse).FirstOrDefaultAsync(cancellationToken);
+        => ReadActor(context, id, cancellationToken);
 
     public Task<List<ActorCreatedResponse>?> CreateManyAsync(IReadOnlyList<ActorRequest> requests,
         CancellationToken cancellationToken)

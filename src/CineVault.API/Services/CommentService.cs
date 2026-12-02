@@ -10,7 +10,7 @@ public sealed class CommentService(CineVaultDbContext context, IMapper mapper, I
     CineVaultWriteGate writeGate)
 {
     public Task<List<Comment>> GetAllAsync(CancellationToken cancellationToken)
-        => Query().OrderBy(comment => comment.Id).ToListAsync(cancellationToken);
+        => Query().AsNoTracking().OrderBy(comment => comment.Id).ToListAsync(cancellationToken);
 
     public Task<Comment?> GetByIdAsync(int id, CancellationToken cancellationToken)
         => Query().FirstOrDefaultAsync(comment => comment.Id == id, cancellationToken);

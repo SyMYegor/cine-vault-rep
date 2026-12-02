@@ -15,7 +15,7 @@ public sealed class ReviewRepository : IReviewRepository
 
     public async Task<IReadOnlyList<Review>> GetAllWithDetails()
     {
-        return await this.cineVaultDbContext.Reviews
+        return await this.cineVaultDbContext.Reviews.AsNoTracking()
             .Include(r => r.Movie)
             .Include(r => r.User)
             .ToListAsync();

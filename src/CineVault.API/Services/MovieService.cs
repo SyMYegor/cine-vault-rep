@@ -10,17 +10,20 @@ namespace CineVault.API.Services;
 public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger,
     CineVaultWriteGate writeGate)
 {
-    // ЛР13, завдання 9. Деталі та п'ять останніх відгуків. Єгор Садковий.
-    public Task<MovieDetailsResponse?> GetMovieDetailsAsync(int id, CancellationToken cancellationToken)
-        => context.Movies.AsNoTracking().Where(movie => movie.Id == id)
+    // ЛР13, завдання 13. Скомпільований запит деталей із вибіркою лише потрібних полів. Єгор Садковий.
+    private static readonly Func<CineVaultDbContext, int, CancellationToken, Task<MovieDetailsResponse?>> ReadDetails =
+        EF.CompileAsyncQuery((CineVaultDbContext context, int id, CancellationToken cancellationToken) =>
+            context.Movies.AsNoTracking().Where(movie => movie.Id == id)
             .Select(movie => new MovieDetailsResponse(
                 movie.Id, movie.Title, movie.Description, movie.ReleaseDate, movie.Genre, movie.Director,
                 movie.OriginalTitle, movie.DurationMinutes,
                 movie.Reviews.Average(review => (double?)review.Rating) ?? 0, movie.Reviews.Count,
                 movie.Reviews.OrderByDescending(review => review.CreatedAt).ThenByDescending(review => review.Id)
                     .Take(5).Select(review => new RecentMovieReview(review.Id, review.Rating, review.Comment,
-                        review.CreatedAt, review.UserId, review.User!.Username)).ToList()))
-            .FirstOrDefaultAsync(cancellationToken);
+                        review.CreatedAt, review.UserId, review.User!.Username)).ToList())).FirstOrDefault());
+
+    public Task<MovieDetailsResponse?> GetMovieDetailsAsync(int id, CancellationToken cancellationToken)
+        => ReadDetails(context, id, cancellationToken);
 
     // ЛР13, завдання 10. Діагностика збереженого запису після видалення. Єгор Садковий.
     public Task<MovieDeletionStatus?> GetDeletionStatusAsync(int id, CancellationToken cancellationToken)
@@ -57,9 +60,23 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
         if (filter.MinRating is { } minimum)
             query = query.Where(movie => (movie.Reviews.Average(review => (double?)review.Rating) ?? 0) >= minimum);
 
-        var sorted = query.Include(movie => movie.Reviews).OrderBy(movie => movie.Title).ThenBy(movie => movie.Id);
-        var result = await PagedResult<MovieResponse>.ReadAsync(sorted,
-            filter.Page, filter.PageSize, mapper.Map<List<MovieResponse>>, cancellationToken);
+        // ЛР13, завдання 13. Агрегати в SQL без завантаження всіх відгуків. Єгор Садковий.
+        var projected = query.OrderBy(movie => movie.Title).ThenBy(movie => movie.Id)
+            .Select(movie => new MovieResponse
+            {
+                Id = movie.Id,
+                Title = movie.Title,
+                Description = movie.Description,
+                Genre = movie.Genre,
+                Director = movie.Director,
+                ReleaseDate = movie.ReleaseDate,
+                OriginalTitle = movie.OriginalTitle,
+                DurationMinutes = movie.DurationMinutes,
+                AverageRating = movie.Reviews.Average(review => (double?)review.Rating) ?? 0,
+                ReviewCount = movie.Reviews.Count
+            });
+        var result = await PagedResult<MovieResponse>.ReadAsync(projected,
+            filter.Page, filter.PageSize, items => items, cancellationToken);
         logger.LogInformation("Movie search: genre {Genre}, title {Title}, director {Director}, " +
             "years {YearFrom}-{YearTo}, minimum rating {MinRating}, page {Page}, size {PageSize}, total {Total}",
             filter.Genre, filter.Title, filter.Director, filter.YearFrom, filter.YearTo, filter.MinRating,

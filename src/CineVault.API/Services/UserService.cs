@@ -12,19 +12,25 @@ public sealed class UserService(CineVaultDbContext context, IMapper mapper, ILog
     // ЛР13, завдання 9. Статистика відгуків користувача та його остання активність. Єгор Садковий.
     public async Task<UserStatsResponse?> GetUserStatsAsync(int id, CancellationToken cancellationToken)
     {
-        if (!await context.Users.AnyAsync(user => user.Id == id, cancellationToken))
+        // ЛР13, завдання 13. LEFT JOIN повертає статистику разом із перевіркою існування. Єгор Садковий.
+        var aggregates = context.Reviews.AsNoTracking().Where(review => review.UserId == id)
+            .GroupBy(review => new { review.UserId, Genre = review.Movie!.Genre ?? "Unspecified" })
+            .Select(group => new { group.Key.UserId, group.Key.Genre, Count = (int?)group.Count(),
+                Total = group.Sum(review => (long?)review.Rating), Last = group.Max(review => (DateTime?)review.CreatedAt) });
+        var rows = await (from user in context.Users.AsNoTracking()
+                          where user.Id == id
+                          join aggregate in aggregates on user.Id equals aggregate.UserId into groups
+                          from groupStats in groups.DefaultIfEmpty()
+                          select new { groupStats.Genre, groupStats.Count, groupStats.Total, groupStats.Last })
+            .ToListAsync(cancellationToken);
+        if (rows.Count == 0)
             return null;
 
-        var groups = await context.Reviews.AsNoTracking().Where(review => review.UserId == id)
-            .GroupBy(review => review.Movie!.Genre ?? "Unspecified")
-            .Select(group => new { Genre = group.Key, Count = group.Count(),
-                Total = group.Sum(review => (long)review.Rating), Last = group.Max(review => review.CreatedAt) })
-            .ToListAsync(cancellationToken);
-        var count = groups.Sum(group => group.Count);
-        return new UserStatsResponse(id, count, count == 0 ? 0 : (double)groups.Sum(group => group.Total) / count,
-            groups.OrderByDescending(group => group.Count).ThenBy(group => group.Genre)
-                .Select(group => new UserGenreStats(group.Genre, group.Count)).ToList(),
-            groups.Max(group => (DateTime?)group.Last));
+        var count = rows.Sum(row => row.Count ?? 0);
+        return new UserStatsResponse(id, count, count == 0 ? 0 : (double)rows.Sum(row => row.Total ?? 0) / count,
+            rows.Where(row => row.Count > 0).OrderByDescending(row => row.Count).ThenBy(row => row.Genre)
+                .Select(row => new UserGenreStats(row.Genre!, row.Count.GetValueOrDefault())).ToList(),
+            rows.Max(row => row.Last));
     }
 
     // ЛР12, завдання 2. Пошук, сортування та пагінація користувачів через EF Core. Єгор Садковий.

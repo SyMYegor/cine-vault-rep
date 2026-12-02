@@ -24,7 +24,7 @@ public sealed class MovieSearchRequest : IValidatableObject
     [Range(1, int.MaxValue)]
     public int Page { get; init; } = 1;
 
-    [Range(1, int.MaxValue)]
+    [Range(1, 100)]
     public int PageSize { get; init; } = 10;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
