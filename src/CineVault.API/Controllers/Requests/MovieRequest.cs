@@ -1,4 +1,5 @@
 ﻿using CineVault.API.Data.Entities;
+using System.ComponentModel.DataAnnotations;
 
 namespace CineVault.API.Controllers.Requests;
 
@@ -9,6 +10,10 @@ public sealed class MovieRequest
     public DateOnly? ReleaseDate { get; init; }
     public string? Genre { get; init; }
     public string? Director { get; init; }
+    public string? OriginalTitle { get; init; }
+
+    [Range(1, 1440)]
+    public int? DurationMinutes { get; init; }
 
     public Movie ToEntity()
     {
@@ -18,7 +23,9 @@ public sealed class MovieRequest
             Description = Description,
             ReleaseDate = ReleaseDate,
             Genre = Genre,
-            Director = Director
+            Director = Director,
+            OriginalTitle = OriginalTitle,
+            DurationMinutes = DurationMinutes
         };
     }
 
@@ -29,5 +36,7 @@ public sealed class MovieRequest
         movie.ReleaseDate = ReleaseDate;
         movie.Genre = Genre;
         movie.Director = Director;
+        movie.OriginalTitle = OriginalTitle;
+        movie.DurationMinutes = DurationMinutes;
     }
 }

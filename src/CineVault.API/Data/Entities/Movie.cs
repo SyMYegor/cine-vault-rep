@@ -8,5 +8,8 @@ public sealed class Movie
     public DateOnly? ReleaseDate { get; set; }
     public string? Genre { get; set; }
     public string? Director { get; set; }
+    // ЛР13, завдання 4. Оригінальна назва і тривалість фільму. Єгор Садковий.
+    public string? OriginalTitle { get; set; }
+    public int? DurationMinutes { get; set; }
     public ICollection<Review> Reviews { get; set; } = [];
 }

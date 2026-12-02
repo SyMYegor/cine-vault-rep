@@ -11,4 +11,8 @@ public sealed class CreateMovieRequest
     public DateOnly? ReleaseDate { get; init; }
     public string? Genre { get; init; }
     public string? Director { get; init; }
+    public string? OriginalTitle { get; init; }
+
+    [Range(1, 1440)]
+    public int? DurationMinutes { get; init; }
 }

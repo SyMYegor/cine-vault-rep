@@ -92,7 +92,13 @@ namespace CineVault.API.Data.Migrations
                     b.Property<string>("Director")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("int");
+
                     b.Property<string>("Genre")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OriginalTitle")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateOnly?>("ReleaseDate")
@@ -132,7 +138,7 @@ namespace CineVault.API.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MovieId");
+                    b.HasIndex("MovieId", "CreatedAt");
 
                     b.HasIndex("UserId", "MovieId")
                         .IsUnique();

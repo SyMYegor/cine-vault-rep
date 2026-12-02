@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.Data.Entities;
 
@@ -29,6 +29,8 @@ public sealed class CineVaultDbContext : DbContext
             foreignKey.DeleteBehavior = DeleteBehavior.ClientCascade;
         // ЛР12, завдання 6. Унікальна пара користувача й фільму в моделі EF Core. Єгор Садковий.
         modelBuilder.Entity<Review>().HasIndex(review => new { review.UserId, review.MovieId }).IsUnique();
+        // ЛР13, завдання 4. Індекс останніх відгуків конкретного фільму. Єгор Садковий.
+        modelBuilder.Entity<Review>().HasIndex(review => new { review.MovieId, review.CreatedAt });
         modelBuilder.Entity<CommentLike>().HasIndex(like => new { like.UserId, like.CommentId }).IsUnique();
     }
 }
