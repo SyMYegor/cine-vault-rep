@@ -54,6 +54,13 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return ApiCreated(created, request, "Movies created successfully");
     }
 
+    // ЛР12, завдання 3. Пошук фільмів v3. Єгор Садковий.
+    [HttpPost("search")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<PagedResult<MovieResponse>>>> Search(
+        [FromBody] ApiRequest<MovieSearchRequest> request, CancellationToken cancellationToken)
+        => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Movies found");
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<ActionResult<ApiResponse<MovieResponse>>> Create([FromBody] ApiRequest<MovieRequest> request)
