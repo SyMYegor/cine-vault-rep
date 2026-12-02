@@ -1,4 +1,6 @@
-﻿using CineVault.API.Data.Entities;
+﻿using System.ComponentModel.DataAnnotations;
+
+using CineVault.API.Data.Entities;
 
 namespace CineVault.API.Controllers.Requests;
 
@@ -7,6 +9,7 @@ public sealed class ReviewRequest
     public required int MovieId { get; init; }
     public required int UserId { get; init; }
     public required int Rating { get; init; }
+    [StringLength(1000)]
     public string? Comment { get; init; }
 
     public Review ToEntity()

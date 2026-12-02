@@ -5,8 +5,10 @@ namespace CineVault.API.Controllers.Requests;
 public sealed class ActorRequest
 {
     [Required]
+    [StringLength(160)]
     public string FullName { get; init; } = null!;
     public DateOnly? BirthDate { get; init; }
+    [StringLength(2000)]
     public string? Biography { get; init; }
     public List<int>? MovieIds { get; init; }
 }

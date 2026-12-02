@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using CineVault.API.Data.Configurations;
 
 namespace CineVault.API.Data.Entities;
 
@@ -25,6 +26,7 @@ public sealed class CineVaultDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        CineVaultFieldLengths.Configure(modelBuilder);
         // ЛР13, завдання 7. Унікальна пошта та назва фільму в межах дати випуску. Єгор Садковий.
         modelBuilder.Entity<User>().Property(user => user.Email).HasMaxLength(254);
         modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
