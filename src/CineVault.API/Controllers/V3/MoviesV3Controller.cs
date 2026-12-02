@@ -54,10 +54,20 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return ApiCreated(created, request, "Movies created successfully");
     }
 
+    // ЛР13, завдання 9. Деталі фільму та розширений пошук. Єгор Садковий.
+    [HttpPost("{id:int}/details")]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<MovieDetailsResponse>>> GetMovieDetails(int id,
+        [FromBody] ApiRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetMovieDetailsAsync(id, cancellationToken);
+        return result is null ? ApiNotFound(request, "Movie not found") : ApiOk(result, request);
+    }
+
     // ЛР12, завдання 3. Пошук фільмів v3. Єгор Садковий.
     [HttpPost("search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<ActionResult<ApiResponse<PagedResult<MovieResponse>>>> Search(
+    public async Task<ActionResult<ApiResponse<PagedResult<MovieResponse>>>> SearchMovies(
         [FromBody] ApiRequest<MovieSearchRequest> request, CancellationToken cancellationToken)
         => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Movies found");
 
@@ -86,6 +96,16 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         mapper.Map(request.Data!, movie);
         await repository.Update(movie);
         return ApiOk(mapper.Map<MovieResponse>(movie), request, "Movie updated");
+    }
+
+    // ЛР13, завдання 10. Окремий маршрут перевірки ознаки видалення. Єгор Садковий.
+    [HttpPost("{id:int}/deleted-status")]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<MovieDeletionStatus>>> GetDeletedStatus(int id,
+        [FromBody] ApiRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetDeletionStatusAsync(id, cancellationToken);
+        return result is null ? ApiNotFound(request, "Movie not found") : ApiOk(result, request);
     }
 
     // ЛР12, завдання 7. Масове видалення з попередженнями у відповіді v3. Єгор Садковий.

@@ -9,5 +9,6 @@ public sealed class UpdateCommentRequest
     [Range(1, 10)]
     public int? Rating { get; init; }
 
+    [StringLength(1000)]
     public string? Text { get; init; }
 }

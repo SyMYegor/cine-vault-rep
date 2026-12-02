@@ -15,12 +15,12 @@ public sealed class UserRepository : IUserRepository
 
     public async Task<IReadOnlyList<User>> GetAll()
     {
-        return await this.cineVaultDbContext.Users.ToListAsync();
+        return await this.cineVaultDbContext.Users.AsNoTracking().ToListAsync();
     }
 
     public async Task<User?> GetById(int id)
     {
-        return await this.cineVaultDbContext.Users.FindAsync(id);
+        return await this.cineVaultDbContext.Users.FirstOrDefaultAsync(user => user.Id == id);
     }
 
     public async Task Create(User user)
@@ -37,12 +37,6 @@ public sealed class UserRepository : IUserRepository
 
     public async Task Delete(User user)
     {
-        // ЛР12, завдання 4. Підвантаження залежних відгуків та коментарів. Єгор Садковий.
-        await this.cineVaultDbContext.Entry(user).Collection(item => item.Comments).Query()
-            .Include(comment => comment.Likes).LoadAsync();
-        await this.cineVaultDbContext.Entry(user).Collection(item => item.CommentLikes).LoadAsync();
-        await this.cineVaultDbContext.Entry(user).Collection(item => item.Reviews).Query()
-            .Include(review => review.Comments).ThenInclude(comment => comment.Likes).LoadAsync();
         this.cineVaultDbContext.Users.Remove(user);
         await this.cineVaultDbContext.SaveChangesAsync();
     }

@@ -10,11 +10,43 @@ namespace CineVault.API.Services;
 public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger,
     CineVaultWriteGate writeGate)
 {
+    // ЛР13, завдання 13. Скомпільований запит деталей із вибіркою лише потрібних полів. Єгор Садковий.
+    private static readonly Func<CineVaultDbContext, int, CancellationToken, Task<MovieDetailsResponse?>> ReadDetails =
+        EF.CompileAsyncQuery((CineVaultDbContext context, int id, CancellationToken cancellationToken) =>
+            context.Movies.AsNoTracking().Where(movie => movie.Id == id)
+            .Select(movie => new MovieDetailsResponse(
+                movie.Id, movie.Title, movie.Description, movie.ReleaseDate, movie.Genre, movie.Director,
+                movie.OriginalTitle, movie.DurationMinutes,
+                movie.Reviews.Average(review => (double?)review.Rating) ?? 0, movie.Reviews.Count,
+                movie.Reviews.OrderByDescending(review => review.CreatedAt).ThenByDescending(review => review.Id)
+                    .Take(5).Select(review => new RecentMovieReview(review.Id, review.Rating, review.Comment,
+                        review.CreatedAt, review.UserId, review.User!.Username)).ToList())).FirstOrDefault());
+
+    public Task<MovieDetailsResponse?> GetMovieDetailsAsync(int id, CancellationToken cancellationToken)
+        => ReadDetails(context, id, cancellationToken);
+
+    // ЛР13, завдання 10. Діагностика збереженого запису після видалення. Єгор Садковий.
+    public Task<MovieDeletionStatus?> GetDeletionStatusAsync(int id, CancellationToken cancellationToken)
+        => context.Movies.IgnoreQueryFilters().AsNoTracking().Where(movie => movie.Id == id)
+            .Select(movie => new MovieDeletionStatus(movie.Id, movie.IsDeleted))
+            .FirstOrDefaultAsync(cancellationToken);
+
     // ЛР12, завдання 3. Пошук фільмів за поєднанням критеріїв. Єгор Садковий.
     public async Task<PagedResult<MovieResponse>> SearchAsync(MovieSearchRequest filter,
         CancellationToken cancellationToken)
     {
         var query = context.Movies.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filter.Text))
+        {
+            var text = filter.Text.Trim();
+            query = query.Where(movie => movie.Title.Contains(text)
+                || (movie.Description != null && movie.Description.Contains(text))
+                || (movie.Director != null && movie.Director.Contains(text)));
+        }
+        if (filter.ReleaseFrom is { } from)
+            query = query.Where(movie => movie.ReleaseDate >= from);
+        if (filter.ReleaseTo is { } to)
+            query = query.Where(movie => movie.ReleaseDate <= to);
         if (!string.IsNullOrWhiteSpace(filter.Genre))
             query = query.Where(movie => movie.Genre != null && movie.Genre.Contains(filter.Genre));
         if (!string.IsNullOrWhiteSpace(filter.Title))
@@ -28,9 +60,23 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
         if (filter.MinRating is { } minimum)
             query = query.Where(movie => (movie.Reviews.Average(review => (double?)review.Rating) ?? 0) >= minimum);
 
-        var sorted = query.Include(movie => movie.Reviews).OrderBy(movie => movie.Title).ThenBy(movie => movie.Id);
-        var result = await PagedResult<MovieResponse>.ReadAsync(sorted,
-            filter.Page, filter.PageSize, mapper.Map<List<MovieResponse>>, cancellationToken);
+        // ЛР13, завдання 13. Агрегати в SQL без завантаження всіх відгуків. Єгор Садковий.
+        var projected = query.OrderBy(movie => movie.Title).ThenBy(movie => movie.Id)
+            .Select(movie => new MovieResponse
+            {
+                Id = movie.Id,
+                Title = movie.Title,
+                Description = movie.Description,
+                Genre = movie.Genre,
+                Director = movie.Director,
+                ReleaseDate = movie.ReleaseDate,
+                OriginalTitle = movie.OriginalTitle,
+                DurationMinutes = movie.DurationMinutes,
+                AverageRating = movie.Reviews.Average(review => (double?)review.Rating) ?? 0,
+                ReviewCount = movie.Reviews.Count
+            });
+        var result = await PagedResult<MovieResponse>.ReadAsync(projected,
+            filter.Page, filter.PageSize, items => items, cancellationToken);
         logger.LogInformation("Movie search: genre {Genre}, title {Title}, director {Director}, " +
             "years {YearFrom}-{YearTo}, minimum rating {MinRating}, page {Page}, size {PageSize}, total {Total}",
             filter.Genre, filter.Title, filter.Director, filter.YearFrom, filter.YearTo, filter.MinRating,
@@ -56,15 +102,15 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
             var ids = requestedIds.Distinct().ToList();
             var movies = await context.Movies.Where(movie => ids.Contains(movie.Id))
                 .ToDictionaryAsync(movie => movie.Id, cancellationToken);
-            var reviewedIds = await context.Reviews.Where(review => ids.Contains(review.MovieId))
-                .Select(review => review.MovieId).Distinct().ToHashSetAsync(cancellationToken);
+            var reviewedIds = (await context.Reviews.Where(review => ids.Contains(review.MovieId))
+                .Select(review => review.MovieId).Distinct().ToListAsync(cancellationToken)).ToHashSet();
             var result = new BulkMovieDeleteResponse([], []);
 
             foreach (var id in ids)
             {
                 if (movies.TryGetValue(id, out var movie) && !reviewedIds.Contains(id))
                 {
-                    context.Movies.Remove(movie);
+                context.Movies.Remove(movie);
                     result.DeletedIds.Add(id);
                     continue;
                 }

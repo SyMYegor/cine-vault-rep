@@ -11,6 +11,9 @@ public sealed class MappingConfig : IRegister
 {
     public void Register(TypeAdapterConfig config)
     {
+        config.NewConfig<ActorRequest, Actor>()
+            .Ignore(dest => dest.Id, dest => dest.MovieActors);
+
         config.NewConfig<MovieRequest, Movie>()
             .Ignore(dest => dest.Id, dest => dest.Reviews);
 

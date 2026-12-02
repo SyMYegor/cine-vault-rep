@@ -16,12 +16,13 @@ builder.AddLogging();
 var environment = builder.Environment.EnvironmentName;
 Console.WriteLine($"=== Запуск у середовищі: {environment} ===");
 
-builder.Services.AddCineVaultDbContext(builder.Configuration);
+builder.Services.AddCineVaultDbContext(builder.Configuration, builder.Environment);
 builder.Services.AddControllers();
 // ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
 builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
     RegisteredUserAuthenticationHandler.SchemeName, _ => { });
 builder.Services.AddScoped<MovieService>();
+builder.Services.AddScoped<ActorService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<CineVaultWriteGate>();
 builder.Services.AddScoped<CommentService>();
@@ -34,6 +35,7 @@ builder.Services.AddApiVersioningWithApiExplorer();
 builder.Services.AddSwaggerWithOptions();
 
 var app = builder.Build();
+await app.EnsureDemoDatabaseAsync();
 
 // ЛР9, завдання 6. Вимірювання HTTP-запитів і відповідей. Єгор Садковий.
 app.UseMiddleware<PerformanceLoggingMiddleware>();
