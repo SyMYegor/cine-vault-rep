@@ -9,4 +9,6 @@ public sealed class CommentResponse
     public int UserId { get; init; }
     public int ReviewId { get; init; }
     public DateTime CreatedAt { get; init; }
+    // ЛР12, завдання 5. Кількість лайків у відповіді. Єгор Садковий.
+    public int LikeCount { get; init; }
 }

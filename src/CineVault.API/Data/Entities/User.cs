@@ -11,4 +11,6 @@ public sealed class User
     public ICollection<Review> Reviews { get; set; } = [];
     // ЛР12, завдання 4. Зв’язок із коментарями. Єгор Садковий.
     public ICollection<Comment> Comments { get; set; } = [];
+    // ЛР12, завдання 5. Зв’язок із лайками. Єгор Садковий.
+    public ICollection<CommentLike> CommentLikes { get; set; } = [];
 }

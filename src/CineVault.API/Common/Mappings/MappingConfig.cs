@@ -47,7 +47,8 @@ public sealed class MappingConfig : IRegister
         config.NewConfig<UpdateCommentRequest, Comment>()
             .Ignore(dest => dest.Id, dest => dest.CreatedAt, dest => dest.UserId, dest => dest.ReviewId,
                 dest => dest.User, dest => dest.Review);
-        config.NewConfig<Comment, CommentResponse>();
+        config.NewConfig<Comment, CommentResponse>()
+            .Map(dest => dest.LikeCount, src => src.Likes.Count);
 
         config.NewConfig<IWebHostEnvironment, EnvironmentV3Response>()
             .MapToConstructor(true)

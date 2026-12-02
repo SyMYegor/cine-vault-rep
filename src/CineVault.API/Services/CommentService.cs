@@ -57,5 +57,27 @@ public sealed class CommentService(CineVaultDbContext context, IMapper mapper, I
             return true;
         }, cancellationToken);
 
-    private IQueryable<Comment> Query() => context.Comments;
+    // ЛР12, завдання 5. Повторний лайк повертає збережений ID. Єгор Садковий.
+    public Task<(int? Id, bool Created)> LikeAsync(int commentId, int userId, CancellationToken cancellationToken)
+        => writeGate.RunAsync<(int? Id, bool Created)>(async () =>
+        {
+            if (!await context.Comments.AnyAsync(comment => comment.Id == commentId, cancellationToken)
+                || !await context.Users.AnyAsync(user => user.Id == userId, cancellationToken))
+            {
+                return (null, false);
+            }
+
+            var existing = await context.CommentLikes.FirstOrDefaultAsync(
+                like => like.CommentId == commentId && like.UserId == userId, cancellationToken);
+            if (existing is not null)
+                return (existing.Id, false);
+
+            var like = new CommentLike { CommentId = commentId, UserId = userId };
+            context.CommentLikes.Add(like);
+            await context.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("User {UserId} liked comment {CommentId}", userId, commentId);
+            return (like.Id, true);
+        }, cancellationToken);
+
+    private IQueryable<Comment> Query() => context.Comments.Include(comment => comment.Likes);
 }

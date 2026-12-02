@@ -11,4 +11,6 @@ public sealed class Comment
     public int ReviewId { get; set; }
     public Review Review { get; set; } = null!;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    // ЛР12, завдання 5. Зв’язок із лайками. Єгор Садковий.
+    public ICollection<CommentLike> Likes { get; set; } = [];
 }

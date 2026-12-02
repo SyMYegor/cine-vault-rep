@@ -20,6 +20,11 @@ public static class ApplicationBuilderExtensions
                     $"/swagger/{description.GroupName}/swagger.json",
                     $"CineVault API {description.GroupName.ToUpperInvariant()}");
             }
+
+            // ЛР12, завдання 5. Swagger показує відповідь 401 і використовує власну кнопку Authorize. Єгор Садковий.
+            options.UseRequestInterceptor("function (request) { " +
+                "if (request.url.includes('/api/v3/comments/') && request.url.endsWith('/like')) " +
+                "request.credentials = 'omit'; return request; }");
         });
 
         return app;

@@ -1,3 +1,5 @@
+using CineVault.API.Configurations;
+using Microsoft.AspNetCore.Authentication;
 using CineVault.API.Extensions;
 using CineVault.API.Services;
 using CineVault.API.Middleware;
@@ -16,6 +18,9 @@ Console.WriteLine($"=== Запуск у середовищі: {environment} ==="
 
 builder.Services.AddCineVaultDbContext(builder.Configuration);
 builder.Services.AddControllers();
+// ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
+builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
+    RegisteredUserAuthenticationHandler.SchemeName, _ => { });
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddSingleton<CineVaultWriteGate>();
