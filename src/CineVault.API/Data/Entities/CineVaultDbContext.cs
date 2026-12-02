@@ -25,6 +25,11 @@ public sealed class CineVaultDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        // ЛР13, завдання 7. Унікальна пошта та назва фільму в межах дати випуску. Єгор Садковий.
+        modelBuilder.Entity<User>().Property(user => user.Email).HasMaxLength(254);
+        modelBuilder.Entity<User>().HasIndex(user => user.Email).IsUnique();
+        modelBuilder.Entity<Movie>().Property(movie => movie.Title).HasMaxLength(200);
+        modelBuilder.Entity<Movie>().HasIndex(movie => new { movie.Title, movie.ReleaseDate }).IsUnique().HasFilter(null);
         modelBuilder.Entity<MovieActor>().HasKey(link => new { link.MovieId, link.ActorId });
 
         // ЛР13, завдання 6. Явні зовнішні ключі моделі CineVault. Єгор Садковий.
