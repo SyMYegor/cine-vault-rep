@@ -34,6 +34,7 @@ builder.Services.AddApiVersioningWithApiExplorer();
 builder.Services.AddSwaggerWithOptions();
 
 var app = builder.Build();
+await app.EnsureDemoDatabaseAsync();
 
 // ЛР9, завдання 6. Вимірювання HTTP-запитів і відповідей. Єгор Садковий.
 app.UseMiddleware<PerformanceLoggingMiddleware>();

@@ -20,16 +20,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<CineVaultDbContext>(options =>
         {
-            string? connectionString =
-                configuration.GetConnectionString("DefaultConnection");
-
-            if (string.IsNullOrEmpty(connectionString))
-            {
-                throw new InvalidOperationException(
-                    "Connection string is not configured");
-            }
-
-            options.UseSqlServer(connectionString, sql => sql.UseCompatibilityLevel(160));
+            options.UseSqlServer(configuration.GetCineVaultConnection(), sql => sql.UseCompatibilityLevel(160));
         });
 
         return services;
