@@ -61,13 +61,15 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         [FromBody] ApiRequest<MovieSearchRequest> request, CancellationToken cancellationToken)
         => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Movies found");
 
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<MovieResponse>>> Create([FromBody] ApiRequest<MovieRequest> request)
+    public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<MovieRequest> request)
     {
         var movie = mapper.Map<Movie>(request.Data!);
         await repository.Create(movie);
-        return ApiCreated(mapper.Map<MovieResponse>(movie), request, "Movie created");
+        return ApiCreated(movie.Id, request, "Movie created");
     }
 
     [HttpPut("{id:int}")]

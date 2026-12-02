@@ -36,15 +36,17 @@ public sealed class CommentsV3Controller(CommentService service, IMapper mapper)
             : ApiOk(mapper.Map<CommentResponse>(comment), request);
     }
 
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<CommentResponse>>> Create(
+    public async Task<ActionResult<ApiResponse<int>>> Create(
         [FromBody] ApiRequest<CreateCommentRequest> request, CancellationToken cancellationToken)
     {
         var comment = await service.CreateAsync(request.Data!, cancellationToken);
         return comment is null
             ? ApiBadRequest(request, "Review or user not found for the comment")
-            : ApiCreated(mapper.Map<CommentResponse>(comment), request, "Comment created");
+            : ApiCreated(comment.Id, request, "Comment created");
     }
 
     [HttpPut("{id:int}")]

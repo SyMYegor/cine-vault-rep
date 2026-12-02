@@ -39,17 +39,19 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
     }
 
     // ЛР12, завдання 6. Оновлення наявного відгуку для пари користувач/фільм. Єгор Садковий.
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<ReviewResponse>>> Create([FromBody] ApiRequest<ReviewRequest> request,
+    public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<ReviewRequest> request,
         CancellationToken cancellationToken)
     {
         var result = await service.SaveAsync(null, request.Data!, cancellationToken);
         if (result.Review is null)
             return ReviewWriteError(result.Status, request);
 
-        var data = result.Review.Adapt<ReviewResponse>();
+        var data = result.Review.Id;
         return result.Status == ReviewWriteStatus.Created
             ? ApiCreated(data, request, "Review created")
             : ApiOk(data, request, "Review updated");

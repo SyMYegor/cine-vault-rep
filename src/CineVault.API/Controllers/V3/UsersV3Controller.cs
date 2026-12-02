@@ -44,14 +44,16 @@ public sealed class UsersV3Controller(IUserRepository repository, UserService se
         [FromBody] ApiRequest<UserSearchRequest> request, CancellationToken cancellationToken)
         => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Users found");
 
+    // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
+
     [HttpPost]
     [ProducesResponseType(StatusCodes.Status201Created)]
-    public async Task<ActionResult<ApiResponse<UserResponse>>> Create([FromBody] ApiRequest<UserRequest> request)
+    public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<UserRequest> request)
     {
         var input = request.Data!;
         var user = input.Adapt<User>();
         await repository.Create(user);
-        return ApiCreated(user.Adapt<UserResponse>(), request, "User created");
+        return ApiCreated(user.Id, request, "User created");
     }
 
     [HttpPut("{id:int}")]
