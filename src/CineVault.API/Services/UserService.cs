@@ -9,6 +9,24 @@ namespace CineVault.API.Services;
 
 public sealed class UserService(CineVaultDbContext context, IMapper mapper, ILogger<UserService> logger)
 {
+    // ЛР13, завдання 9. Статистика відгуків користувача та його остання активність. Єгор Садковий.
+    public async Task<UserStatsResponse?> GetUserStatsAsync(int id, CancellationToken cancellationToken)
+    {
+        if (!await context.Users.AnyAsync(user => user.Id == id, cancellationToken))
+            return null;
+
+        var groups = await context.Reviews.AsNoTracking().Where(review => review.UserId == id)
+            .GroupBy(review => review.Movie!.Genre ?? "Unspecified")
+            .Select(group => new { Genre = group.Key, Count = group.Count(),
+                Total = group.Sum(review => (long)review.Rating), Last = group.Max(review => review.CreatedAt) })
+            .ToListAsync(cancellationToken);
+        var count = groups.Sum(group => group.Count);
+        return new UserStatsResponse(id, count, count == 0 ? 0 : (double)groups.Sum(group => group.Total) / count,
+            groups.OrderByDescending(group => group.Count).ThenBy(group => group.Genre)
+                .Select(group => new UserGenreStats(group.Genre, group.Count)).ToList(),
+            groups.Max(group => (DateTime?)group.Last));
+    }
+
     // ЛР12, завдання 2. Пошук, сортування та пагінація користувачів через EF Core. Єгор Садковий.
     public async Task<PagedResult<UserSearchResponse>> SearchAsync(UserSearchRequest filter,
         CancellationToken cancellationToken)

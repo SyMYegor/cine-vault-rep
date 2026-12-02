@@ -10,11 +10,34 @@ namespace CineVault.API.Services;
 public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger,
     CineVaultWriteGate writeGate)
 {
+    // ЛР13, завдання 9. Деталі та п'ять останніх відгуків. Єгор Садковий.
+    public Task<MovieDetailsResponse?> GetMovieDetailsAsync(int id, CancellationToken cancellationToken)
+        => context.Movies.AsNoTracking().Where(movie => movie.Id == id)
+            .Select(movie => new MovieDetailsResponse(
+                movie.Id, movie.Title, movie.Description, movie.ReleaseDate, movie.Genre, movie.Director,
+                movie.OriginalTitle, movie.DurationMinutes,
+                movie.Reviews.Average(review => (double?)review.Rating) ?? 0, movie.Reviews.Count,
+                movie.Reviews.OrderByDescending(review => review.CreatedAt).ThenByDescending(review => review.Id)
+                    .Take(5).Select(review => new RecentMovieReview(review.Id, review.Rating, review.Comment,
+                        review.CreatedAt, review.UserId, review.User!.Username)).ToList()))
+            .FirstOrDefaultAsync(cancellationToken);
+
     // ЛР12, завдання 3. Пошук фільмів за поєднанням критеріїв. Єгор Садковий.
     public async Task<PagedResult<MovieResponse>> SearchAsync(MovieSearchRequest filter,
         CancellationToken cancellationToken)
     {
         var query = context.Movies.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filter.Text))
+        {
+            var text = filter.Text.Trim();
+            query = query.Where(movie => movie.Title.Contains(text)
+                || (movie.Description != null && movie.Description.Contains(text))
+                || (movie.Director != null && movie.Director.Contains(text)));
+        }
+        if (filter.ReleaseFrom is { } from)
+            query = query.Where(movie => movie.ReleaseDate >= from);
+        if (filter.ReleaseTo is { } to)
+            query = query.Where(movie => movie.ReleaseDate <= to);
         if (!string.IsNullOrWhiteSpace(filter.Genre))
             query = query.Where(movie => movie.Genre != null && movie.Genre.Contains(filter.Genre));
         if (!string.IsNullOrWhiteSpace(filter.Title))

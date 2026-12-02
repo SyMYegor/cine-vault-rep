@@ -38,6 +38,16 @@ public sealed class UsersV3Controller(IUserRepository repository, UserService se
     }
 
     // ЛР12, завдання 2. Пошук користувачів v3. Єгор Садковий.
+    // ЛР13, завдання 9. Статистика користувача v3. Єгор Садковий.
+    [HttpPost("{id:int}/stats")]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<UserStatsResponse>>> GetUserStats(int id,
+        [FromBody] ApiRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetUserStatsAsync(id, cancellationToken);
+        return result is null ? ApiNotFound(request, "User not found") : ApiOk(result, request);
+    }
+
     [HttpPost("search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<PagedResult<UserSearchResponse>>>> Search(
