@@ -16,7 +16,7 @@ builder.AddLogging();
 var environment = builder.Environment.EnvironmentName;
 Console.WriteLine($"=== Запуск у середовищі: {environment} ===");
 
-builder.Services.AddCineVaultDbContext(builder.Configuration);
+builder.Services.AddCineVaultDbContext(builder.Configuration, builder.Environment);
 builder.Services.AddControllers();
 // ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
 builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
