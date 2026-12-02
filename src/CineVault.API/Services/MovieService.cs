@@ -7,7 +7,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.Services;
 
-public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger)
+public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger,
+    CineVaultWriteGate writeGate)
 {
     // ЛР12, завдання 3. Пошук фільмів за поєднанням критеріїв. Єгор Садковий.
     public async Task<PagedResult<MovieResponse>> SearchAsync(MovieSearchRequest filter,
@@ -47,4 +48,35 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
         logger.LogInformation("Bulk created {Count} movies", movies.Count);
         return mapper.Map<List<MovieCreatedResponse>>(movies);
     }
+
+    // ЛР12, завдання 7. Масове видалення фільмів без відгуків. Єгор Садковий.
+    public Task<BulkMovieDeleteResponse> BulkDeleteAsync(List<int> requestedIds, CancellationToken cancellationToken)
+        => writeGate.RunAsync(async () =>
+        {
+            var ids = requestedIds.Distinct().ToList();
+            var movies = await context.Movies.Where(movie => ids.Contains(movie.Id))
+                .ToDictionaryAsync(movie => movie.Id, cancellationToken);
+            var reviewedIds = await context.Reviews.Where(review => ids.Contains(review.MovieId))
+                .Select(review => review.MovieId).Distinct().ToHashSetAsync(cancellationToken);
+            var result = new BulkMovieDeleteResponse([], []);
+
+            foreach (var id in ids)
+            {
+                if (movies.TryGetValue(id, out var movie) && !reviewedIds.Contains(id))
+                {
+                    context.Movies.Remove(movie);
+                    result.DeletedIds.Add(id);
+                    continue;
+                }
+
+                var message = movie is null ? "Movie not found" : "Movie has reviews";
+                result.Warnings.Add(new MovieDeleteWarning(id, message));
+                logger.LogWarning("Bulk delete skipped movie {MovieId}: {Reason}", id, message);
+            }
+
+            await context.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Bulk deleted {Count} movies; {WarningCount} warnings",
+                result.DeletedIds.Count, result.Warnings.Count);
+            return result;
+        }, cancellationToken);
 }

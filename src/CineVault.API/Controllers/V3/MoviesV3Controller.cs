@@ -86,6 +86,18 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return ApiOk(mapper.Map<MovieResponse>(movie), request, "Movie updated");
     }
 
+    // ЛР12, завдання 7. Масове видалення з попередженнями у відповіді v3. Єгор Садковий.
+    [HttpDelete("bulk")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    public async Task<ActionResult<ApiResponse<BulkMovieDeleteResponse>>> BulkDelete(
+        [FromBody] ApiRequest<List<int>> request, CancellationToken cancellationToken)
+    {
+        if (request.Data!.Count == 0)
+            return ApiBadRequest(request, "Supply a non-empty list of movie IDs");
+
+        return ApiOk(await service.BulkDeleteAsync(request.Data, cancellationToken), request, "Bulk delete completed");
+    }
+
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
