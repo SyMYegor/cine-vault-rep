@@ -1,7 +1,8 @@
 ﻿namespace CineVault.API.Data.Entities;
 
-public sealed class User
+public sealed class User : ISoftDeletable
 {
+    public bool IsDeleted { get; set; }
     public int Id { get; set; }
     public required string Username { get; set; }
     public required string Email { get; set; }

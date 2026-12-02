@@ -1,7 +1,8 @@
 ﻿namespace CineVault.API.Data.Entities;
 
-public sealed class Movie
+public sealed class Movie : ISoftDeletable
 {
+    public bool IsDeleted { get; set; }
     public int Id { get; set; }
     public required string Title { get; set; }
     public string? Description { get; set; }

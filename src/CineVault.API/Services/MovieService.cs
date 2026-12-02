@@ -22,6 +22,12 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
                         review.CreatedAt, review.UserId, review.User!.Username)).ToList()))
             .FirstOrDefaultAsync(cancellationToken);
 
+    // ЛР13, завдання 10. Діагностика збереженого запису після видалення. Єгор Садковий.
+    public Task<MovieDeletionStatus?> GetDeletionStatusAsync(int id, CancellationToken cancellationToken)
+        => context.Movies.IgnoreQueryFilters().AsNoTracking().Where(movie => movie.Id == id)
+            .Select(movie => new MovieDeletionStatus(movie.Id, movie.IsDeleted))
+            .FirstOrDefaultAsync(cancellationToken);
+
     // ЛР12, завдання 3. Пошук фільмів за поєднанням критеріїв. Єгор Садковий.
     public async Task<PagedResult<MovieResponse>> SearchAsync(MovieSearchRequest filter,
         CancellationToken cancellationToken)
@@ -87,7 +93,6 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
             {
                 if (movies.TryGetValue(id, out var movie) && !reviewedIds.Contains(id))
                 {
-                    await context.Entry(movie).Collection(item => item.MovieActors).LoadAsync(cancellationToken);
                 context.Movies.Remove(movie);
                     result.DeletedIds.Add(id);
                     continue;

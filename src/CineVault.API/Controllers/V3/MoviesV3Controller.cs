@@ -98,6 +98,16 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return ApiOk(mapper.Map<MovieResponse>(movie), request, "Movie updated");
     }
 
+    // ЛР13, завдання 10. Окремий маршрут перевірки ознаки видалення. Єгор Садковий.
+    [HttpPost("{id:int}/deleted-status")]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<MovieDeletionStatus>>> GetDeletedStatus(int id,
+        [FromBody] ApiRequest request, CancellationToken cancellationToken)
+    {
+        var result = await service.GetDeletionStatusAsync(id, cancellationToken);
+        return result is null ? ApiNotFound(request, "Movie not found") : ApiOk(result, request);
+    }
+
     // ЛР12, завдання 7. Масове видалення з попередженнями у відповіді v3. Єгор Садковий.
     [HttpDelete("bulk")]
     [ProducesResponseType(StatusCodes.Status200OK)]

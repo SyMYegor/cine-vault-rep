@@ -48,7 +48,7 @@ public sealed class ActorService(CineVaultDbContext context, IMapper mapper, Cin
         CancellationToken cancellationToken)
         => writeGate.RunAsync(async () =>
         {
-            var item = await context.Actors.Include(actor => actor.MovieActors)
+            var item = await context.Actors
                 .FirstOrDefaultAsync(actor => actor.Id == id, cancellationToken);
             if (item is null)
                 return (false, true);
@@ -59,8 +59,10 @@ public sealed class ActorService(CineVaultDbContext context, IMapper mapper, Cin
                 if (!await MoviesExistAsync(ids, cancellationToken))
                     return (true, false);
 
-                var existing = item.MovieActors.ToDictionary(link => link.MovieId);
-                context.MovieActors.RemoveRange(existing.Values.Where(link => !ids.Contains(link.MovieId)));
+                var existing = await context.MovieActors.IgnoreQueryFilters()
+                    .Where(link => link.ActorId == id).ToDictionaryAsync(link => link.MovieId, cancellationToken);
+                foreach (var link in existing.Values)
+                    link.IsDeleted = !ids.Contains(link.MovieId);
                 foreach (var movieId in ids.Where(movieId => !existing.ContainsKey(movieId)))
                     item.MovieActors.Add(new MovieActor { MovieId = movieId });
             }
@@ -73,7 +75,7 @@ public sealed class ActorService(CineVaultDbContext context, IMapper mapper, Cin
     public Task<bool> DeleteAsync(int id, CancellationToken cancellationToken)
         => writeGate.RunAsync(async () =>
         {
-            var item = await context.Actors.Include(actor => actor.MovieActors)
+            var item = await context.Actors
                 .FirstOrDefaultAsync(actor => actor.Id == id, cancellationToken);
             if (item is null)
                 return false;

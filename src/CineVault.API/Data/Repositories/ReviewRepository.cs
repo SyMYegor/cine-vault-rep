@@ -43,9 +43,6 @@ public sealed class ReviewRepository : IReviewRepository
 
     public async Task Delete(Review review)
     {
-        // ЛР12, завдання 4. Підвантаження коментарів для каскадного видалення в InMemory. Єгор Садковий.
-        await this.cineVaultDbContext.Entry(review).Collection(item => item.Comments).Query()
-            .Include(comment => comment.Likes).LoadAsync();
         this.cineVaultDbContext.Reviews.Remove(review);
         await this.cineVaultDbContext.SaveChangesAsync();
     }

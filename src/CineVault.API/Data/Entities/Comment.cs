@@ -1,8 +1,9 @@
 namespace CineVault.API.Data.Entities;
 
 // ЛР12, завдання 4. Коментар із рейтингом до відгуку. Єгор Садковий.
-public sealed class Comment
+public sealed class Comment : ISoftDeletable
 {
+    public bool IsDeleted { get; set; }
     public int Id { get; set; }
     public string? Text { get; set; }
     public int Rating { get; set; }

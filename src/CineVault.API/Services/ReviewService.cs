@@ -15,7 +15,7 @@ public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
             Review? current = null;
             if (id is int reviewId)
             {
-                current = await context.Reviews.FindAsync([reviewId], cancellationToken);
+                current = await context.Reviews.FirstOrDefaultAsync(review => review.Id == reviewId, cancellationToken);
                 if (current is null)
                     return new ReviewWriteResult(ReviewWriteStatus.NotFound);
             }
@@ -23,8 +23,8 @@ public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
             if (request.Rating is < 1 or > 10)
                 return new ReviewWriteResult(ReviewWriteStatus.InvalidRating);
 
-            var movie = await context.Movies.FindAsync([request.MovieId], cancellationToken);
-            var user = await context.Users.FindAsync([request.UserId], cancellationToken);
+            var movie = await context.Movies.FirstOrDefaultAsync(movie => movie.Id == request.MovieId, cancellationToken);
+            var user = await context.Users.FirstOrDefaultAsync(user => user.Id == request.UserId, cancellationToken);
             if (movie is null || user is null)
                 return new ReviewWriteResult(ReviewWriteStatus.MissingMovieOrUser);
 

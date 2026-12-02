@@ -1,7 +1,8 @@
 ﻿namespace CineVault.API.Data.Entities;
 
-public sealed class Review
+public sealed class Review : ISoftDeletable
 {
+    public bool IsDeleted { get; set; }
     public int Id { get; set; }
     public required int MovieId { get; set; }
     public required int UserId { get; set; }
