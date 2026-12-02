@@ -1,13 +1,15 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.Controllers;
 
 // ЛР10, завдання 3. Уніфікація автоматичних помилок валідації v3. Єгор Садковий.
 [AttributeUsage(AttributeTargets.Class, Inherited = true)]
 internal sealed class V3ValidationResponseAttribute : Attribute,
-    IAsyncResourceFilter, IAsyncAlwaysRunResultFilter
+    IAsyncResourceFilter, IAsyncAlwaysRunResultFilter, IAsyncExceptionFilter
 {
     public async Task OnResourceExecutionAsync(ResourceExecutingContext context,
         ResourceExecutionDelegate next)
@@ -37,6 +39,27 @@ internal sealed class V3ValidationResponseAttribute : Attribute,
         }
 
         await next();
+    }
+
+    // ЛР13, завдання 11. Уніфіковані відповіді на порушення обмежень SQL Server. Єгор Садковий.
+    public async Task OnExceptionAsync(ExceptionContext context)
+    {
+        if (context.Exception is not DbUpdateException { InnerException: SqlException sql })
+            return;
+
+        var (status, message) = sql.Number switch
+        {
+            2601 or 2627 => (StatusCodes.Status409Conflict, "A record with the same unique key already exists"),
+            547 => (StatusCodes.Status409Conflict, "A database relationship constraint was violated"),
+            2628 or 8152 => (StatusCodes.Status400BadRequest, "A text field exceeds its allowed length"),
+            _ => (0, string.Empty)
+        };
+        if (status == 0)
+            return;
+
+        var requestId = await ReadRequestIdAsync(context.HttpContext.Request);
+        context.Result = BaseV3Controller.Reply<object?>(status, null, requestId, message);
+        context.ExceptionHandled = true;
     }
 
     private static async Task<string?> ReadRequestIdAsync(HttpRequest request)

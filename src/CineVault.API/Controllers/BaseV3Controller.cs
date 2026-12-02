@@ -9,6 +9,7 @@ namespace CineVault.API.Controllers;
 [Produces("application/json")]
 [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status400BadRequest)]
 [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status415UnsupportedMediaType)]
+[ProducesResponseType<ApiResponse<object>>(StatusCodes.Status409Conflict)]
 [V3ValidationResponse]
 public abstract class BaseV3Controller : ControllerBase
 {
