@@ -1,0 +1,11 @@
+{
+  "requestId": "lr12-movie-create",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "title": "A Single Frame",
+    "description": "A small film created separately.",
+    "releaseDate": "2024-03-10",
+    "genre": "Drama",
+    "director": "Mira Lake"
+  }
+}

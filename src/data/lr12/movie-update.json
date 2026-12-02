@@ -1,0 +1,11 @@
+{
+  "requestId": "lr12-movie-update",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "title": "A Single Frame (updated)",
+    "description": "Updated by CineVault-LR12.",
+    "releaseDate": "2024-03-10",
+    "genre": "Drama",
+    "director": "Mira Lake"
+  }
+}

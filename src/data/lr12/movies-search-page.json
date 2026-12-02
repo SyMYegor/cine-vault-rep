@@ -1,0 +1,9 @@
+{
+  "requestId": "lr12-movies-search-page",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "genre": "Science fiction",
+    "page": 2,
+    "pageSize": 5
+  }
+}

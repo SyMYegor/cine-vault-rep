@@ -1,0 +1,741 @@
+{
+  "requestId": "lr12-movies-bulk-105",
+  "clientName": "CineVault-LR12",
+  "data": [
+    {
+      "title": "Aurora Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2009-02-01",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Aurora Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2009-03-02",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Aurora Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2009-04-03",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Aurora Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2009-05-04",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Aurora Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2009-06-05",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Aurora Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2009-07-06",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Aurora Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2009-08-07",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Birch Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2010-02-02",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Birch Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2010-03-03",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Birch Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2010-04-04",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Birch Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2010-05-05",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Birch Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2010-06-06",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Birch Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2010-07-07",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Birch Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2010-08-08",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Canopy Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2011-02-03",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Canopy Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2011-03-04",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Canopy Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2011-04-05",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Canopy Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2011-05-06",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Canopy Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2011-06-07",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Canopy Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2011-07-08",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Canopy Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2011-08-09",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Delta Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2012-02-04",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Delta Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2012-03-05",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Delta Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2012-04-06",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Delta Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2012-05-07",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Delta Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2012-06-08",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Delta Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2012-07-09",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Delta Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2012-08-10",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Ember Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2013-02-05",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Ember Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2013-03-06",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Ember Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2013-04-07",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Ember Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2013-05-08",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Ember Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2013-06-09",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Ember Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2013-07-10",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Ember Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2013-08-11",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Fjord Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2014-02-06",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Fjord Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2014-03-07",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Fjord Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2014-04-08",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Fjord Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2014-05-09",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Fjord Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2014-06-10",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Fjord Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2014-07-11",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Fjord Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2014-08-12",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Granite Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2015-02-07",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Granite Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2015-03-08",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Granite Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2015-04-09",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Granite Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2015-05-10",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Granite Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2015-06-11",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Granite Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2015-07-12",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Granite Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2015-08-13",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Harbor Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2016-02-08",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Harbor Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2016-03-09",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Harbor Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2016-04-10",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Harbor Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2016-05-11",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Harbor Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2016-06-12",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Harbor Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2016-07-13",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Harbor Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2016-08-14",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Indigo Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2017-02-09",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Indigo Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2017-03-10",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Indigo Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2017-04-11",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Indigo Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2017-05-12",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Indigo Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2017-06-13",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Indigo Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2017-07-14",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Indigo Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2017-08-15",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Juniper Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2018-02-10",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Juniper Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2018-03-11",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Juniper Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2018-04-12",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Juniper Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2018-05-13",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Juniper Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2018-06-14",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Juniper Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2018-07-15",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Juniper Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2018-08-16",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Keystone Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2019-02-11",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Keystone Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2019-03-12",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Keystone Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2019-04-13",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Keystone Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2019-05-14",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Keystone Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2019-06-15",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Keystone Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2019-07-16",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Keystone Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2019-08-17",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Lagoon Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2020-02-12",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Lagoon Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2020-03-13",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Lagoon Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2020-04-14",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Lagoon Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2020-05-15",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Lagoon Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2020-06-16",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Lagoon Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2020-07-17",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Lagoon Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2020-08-18",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Meadow Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2021-02-13",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Meadow Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2021-03-14",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Meadow Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2021-04-15",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Meadow Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2021-05-16",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Meadow Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2021-06-17",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Meadow Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2021-07-18",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Meadow Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2021-08-19",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Nimbus Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2022-02-14",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Nimbus Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2022-03-15",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Nimbus Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2022-04-16",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Nimbus Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2022-05-17",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Nimbus Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2022-06-18",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Nimbus Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2022-07-19",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Nimbus Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2022-08-20",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Orchard Signal",
+      "description": "A research team traces an unexpected transmission.",
+      "releaseDate": "2023-02-15",
+      "genre": "Science fiction",
+      "director": "Ada North"
+    },
+    {
+      "title": "Orchard Letters",
+      "description": "A letter draws two families back to their hometown.",
+      "releaseDate": "2023-03-16",
+      "genre": "Drama",
+      "director": "Mira Lake"
+    },
+    {
+      "title": "Orchard Footprints",
+      "description": "A detective follows a trail left by a missing traveler.",
+      "releaseDate": "2023-04-17",
+      "genre": "Mystery",
+      "director": "Nora Reed"
+    },
+    {
+      "title": "Orchard Horizon",
+      "description": "Friends explore a route beyond a familiar coastline.",
+      "releaseDate": "2023-05-18",
+      "genre": "Adventure",
+      "director": "Eli Brooks"
+    },
+    {
+      "title": "Orchard Echo",
+      "description": "A recording reveals a detail the witnesses missed.",
+      "releaseDate": "2023-06-19",
+      "genre": "Thriller",
+      "director": "Ada North"
+    },
+    {
+      "title": "Orchard Festival",
+      "description": "Neighbors compete to save their annual festival.",
+      "releaseDate": "2023-07-20",
+      "genre": "Comedy",
+      "director": "Sam River"
+    },
+    {
+      "title": "Orchard Archive",
+      "description": "Local historians recover stories from a community archive.",
+      "releaseDate": "2023-08-21",
+      "genre": "Documentary",
+      "director": "Mira Lake"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "requestId": "lr12-user-update",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "username": "lr12-zeta",
+    "email": "zeta.updated@example.test",
+    "password": "Demo-LR12-Zeta!"
+  }
+}

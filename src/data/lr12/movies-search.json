@@ -1,0 +1,14 @@
+{
+  "requestId": "lr12-movies-search",
+  "clientName": "CineVault-LR12",
+  "data": {
+    "genre": "Science fiction",
+    "title": "Lumen",
+    "director": "Ada North",
+    "yearFrom": 2020,
+    "yearTo": 2022,
+    "minRating": 8,
+    "page": 1,
+    "pageSize": 5
+  }
+}
