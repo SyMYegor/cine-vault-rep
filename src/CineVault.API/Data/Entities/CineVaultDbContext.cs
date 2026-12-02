@@ -23,6 +23,8 @@ public sealed class CineVaultDbContext : DbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        // ЛР12, завдання 6. Унікальна пара користувача й фільму в моделі EF Core. Єгор Садковий.
+        modelBuilder.Entity<Review>().HasIndex(review => new { review.UserId, review.MovieId }).IsUnique();
         modelBuilder.Entity<CommentLike>().HasIndex(like => new { like.UserId, like.CommentId }).IsUnique();
     }
 }
