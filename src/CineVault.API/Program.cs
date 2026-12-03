@@ -21,6 +21,8 @@ builder.Services.AddCineVaultDbContext(builder.Configuration, builder.Environmen
 builder.Services.AddControllers();
 // ЛР15, завдання 1. Реєстрація служби статистики фільмів. Єгор Садковий.
 builder.Services.AddHostedService<MovieStatsUpdaterService>();
+// ЛР15, завдання 2. Реєстрація служби очищення фільмів. Єгор Садковий.
+builder.Services.AddHostedService<OldMoviesCleanerService>();
 // ЛР14, завдання 1. Реєстрація кешу пошуку в пам'яті процесу. Єгор Садковий.
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<MovieSearchCache>();
