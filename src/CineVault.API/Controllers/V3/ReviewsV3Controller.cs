@@ -38,6 +38,17 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
             : ApiOk(review.Adapt<ReviewResponse>(), request);
     }
 
+    // ЛР14, завдання 2. Список відгуків фільму з розподіленим SQL-кешем. Єгор Садковий.
+    [HttpPost("~/api/v{version:apiVersion}/movies/{movieId:int}/reviews")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<ApiResponse<ReviewResponse[]>>> GetByMovie(int movieId,
+        [FromBody] ApiRequest request, CancellationToken cancellationToken)
+    {
+        var reviews = await service.GetByMovieAsync(movieId, request.RequestId, cancellationToken);
+        return reviews is null ? ApiNotFound(request, "Movie not found") : ApiOk(reviews, request);
+    }
+
     // ЛР12, завдання 6. Оновлення наявного відгуку для пари користувач/фільм. Єгор Садковий.
     // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
 

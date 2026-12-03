@@ -1,0 +1,20 @@
+{
+  "requestId": "lr14-movies-bulk",
+  "clientName": "CineVault-LR14",
+  "data": [
+    {
+      "title": "Cache Lantern",
+      "description": "A signal from the observatory.",
+      "releaseDate": "2024-03-12",
+      "genre": "Science fiction",
+      "director": "Mira Vale"
+    },
+    {
+      "title": "Cache Harbor",
+      "description": "A family business in a coastal town.",
+      "releaseDate": "2023-09-14",
+      "genre": "Drama",
+      "director": "Nora Lane"
+    }
+  ]
+}

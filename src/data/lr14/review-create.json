@@ -1,0 +1,10 @@
+{
+  "requestId": "lr14-review-create",
+  "clientName": "CineVault-LR14",
+  "data": {
+    "movieId": 1,
+    "userId": 1,
+    "rating": 8,
+    "comment": "The observatory scene was memorable."
+  }
+}

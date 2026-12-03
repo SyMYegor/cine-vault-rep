@@ -1,47 +1,48 @@
 ﻿using CineVault.API.Data.Entities;
 using CineVault.API.Data.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using CineVault.API.Services;
 
 namespace CineVault.API.Data.Repositories;
 
-public sealed class MovieRepository : IMovieRepository
+public sealed class MovieRepository(CineVaultDbContext cineVaultDbContext, MovieSearchCache searchCache, MovieReviewsCache reviewsCache)
+    : IMovieRepository
 {
-    private readonly CineVaultDbContext cineVaultDbContext;
-
-    public MovieRepository(CineVaultDbContext cineVaultDbContext)
-    {
-        this.cineVaultDbContext = cineVaultDbContext;
-    }
 
     public async Task<IReadOnlyList<Movie>> GetAll()
     {
-        return await this.cineVaultDbContext.Movies.AsNoTracking()
+        return await cineVaultDbContext.Movies.AsNoTracking()
             .Include(m => m.Reviews)
             .ToListAsync();
     }
 
     public async Task<Movie?> GetById(int id)
     {
-        return await this.cineVaultDbContext.Movies
+        return await cineVaultDbContext.Movies
             .Include(m => m.Reviews)
             .FirstOrDefaultAsync(m => m.Id == id);
     }
 
     public async Task Create(Movie movie)
     {
-        await this.cineVaultDbContext.Movies.AddAsync(movie);
-        await this.cineVaultDbContext.SaveChangesAsync();
+        await cineVaultDbContext.Movies.AddAsync(movie);
+        await cineVaultDbContext.SaveChangesAsync();
+        searchCache.Invalidate();
     }
 
     public async Task Update(Movie movie)
     {
-        this.cineVaultDbContext.Movies.Update(movie);
-        await this.cineVaultDbContext.SaveChangesAsync();
+        cineVaultDbContext.Movies.Update(movie);
+        await cineVaultDbContext.SaveChangesAsync();
+        searchCache.Invalidate();
+        await reviewsCache.InvalidateAsync(movie.Id);
     }
 
     public async Task Delete(Movie movie)
     {
-        this.cineVaultDbContext.Movies.Remove(movie);
-        await this.cineVaultDbContext.SaveChangesAsync();
+        cineVaultDbContext.Movies.Remove(movie);
+        await cineVaultDbContext.SaveChangesAsync();
+        searchCache.Invalidate();
+        await reviewsCache.InvalidateAsync(movie.Id);
     }
 }

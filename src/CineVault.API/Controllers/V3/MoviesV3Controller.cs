@@ -17,7 +17,7 @@ namespace CineVault.API.Controllers.V3;
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
 public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper,
-    MovieService service, CineVaultWriteGate writeGate) : BaseV3Controller
+    MovieService service, CineVaultWriteGate writeGate, MovieSearchCache searchCache) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -69,7 +69,9 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<PagedResult<MovieResponse>>>> SearchMovies(
         [FromBody] ApiRequest<MovieSearchRequest> request, CancellationToken cancellationToken)
-        => ApiOk(await service.SearchAsync(request.Data!, cancellationToken), request, "Movies found");
+        // ЛР14, завдання 1. Кешуємо дані пошуку, а відповідь формуємо для поточного запиту. Єгор Садковий.
+        => ApiOk(await searchCache.GetOrLoadAsync(request.Data!, service.SearchAsync, request.RequestId,
+            cancellationToken), request, "Movies found");
 
     // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
 
