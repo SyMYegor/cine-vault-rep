@@ -1,0 +1,9 @@
+{
+  "requestId": "lr14-user-create",
+  "clientName": "CineVault-LR14",
+  "data": {
+    "username": "lr14-viewer",
+    "email": "lr14-viewer@example.test",
+    "password": "LR14-Demo-Only!"
+  }
+}

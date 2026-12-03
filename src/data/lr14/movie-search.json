@@ -1,0 +1,10 @@
+{
+  "requestId": "lr14-movie-search",
+  "clientName": "CineVault-LR14",
+  "data": {
+    "text": "Cache",
+    "genre": "Science fiction",
+    "page": 1,
+    "pageSize": 5
+  }
+}
