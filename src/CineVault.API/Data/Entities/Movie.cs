@@ -3,6 +3,8 @@
 public sealed class Movie : ISoftDeletable
 {
     public bool IsDeleted { get; set; }
+    // ЛР15, завдання 2. Час м'якого видалення фоновою службою. Єгор Садковий.
+    public DateTime? DeletedAt { get; set; }
     public int Id { get; set; }
     public required string Title { get; set; }
     public string? Description { get; set; }

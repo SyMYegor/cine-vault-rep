@@ -1,0 +1,10 @@
+{
+  "requestId": "lr15-demo-review-update",
+  "clientName": "CineVault-LR15",
+  "data": {
+    "movieId": 1,
+    "userId": 1,
+    "rating": 10,
+    "comment": "Updated rating for the statistics demo."
+  }
+}
