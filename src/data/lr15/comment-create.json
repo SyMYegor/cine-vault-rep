@@ -1,0 +1,10 @@
+{
+  "requestId": "lr15-demo-comment-create",
+  "clientName": "CineVault-LR15",
+  "data": {
+    "reviewId": 1,
+    "userId": 2,
+    "rating": 10,
+    "text": "A second comment for the statistics demo."
+  }
+}
