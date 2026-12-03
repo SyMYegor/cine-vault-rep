@@ -1,6 +1,7 @@
 using CineVault.API.Controllers.Requests;
 using CineVault.API.Controllers.Responses;
 using CineVault.API.Data.Entities;
+using Mapster;
 using MapsterMapper;
 using CineVault.API.Common.Responses;
 using Microsoft.EntityFrameworkCore;
@@ -24,6 +25,12 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
 
     public Task<MovieDetailsResponse?> GetMovieDetailsAsync(int id, CancellationToken cancellationToken)
         => ReadDetails(context, id, cancellationToken);
+
+    // ЛР15, завдання 1. Читання збереженої статистики через Mapster. Єгор Садковий.
+    public Task<List<MovieStatisticDto>> GetAllStatisticsAsync(CancellationToken cancellationToken)
+        => context.MovieStatistics.AsNoTracking().OrderBy(item => item.MovieId)
+            .ProjectToType<MovieStatisticDto>(mapper.Config)
+            .ToListAsync(cancellationToken);
 
     // ЛР13, завдання 10. Діагностика збереженого запису після видалення. Єгор Садковий.
     public Task<MovieDeletionStatus?> GetDeletionStatusAsync(int id, CancellationToken cancellationToken)

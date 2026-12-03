@@ -7,6 +7,7 @@ namespace CineVault.API.Data.Entities;
 public sealed class CineVaultDbContext : DbContext
 {
     public DbSet<Movie> Movies => Set<Movie>();
+    public DbSet<MovieStatistic> MovieStatistics => Set<MovieStatistic>();
     public DbSet<Actor> Actors => Set<Actor>();
     public DbSet<MovieActor> MovieActors => Set<MovieActor>();
     public DbSet<Review> Reviews => Set<Review>();
@@ -54,6 +55,15 @@ public sealed class CineVaultDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
         CineVaultFieldLengths.Configure(modelBuilder);
+        // ЛР15, завдання 1. Один рядок статистики на фільм. Єгор Садковий.
+        modelBuilder.Entity<MovieStatistic>(statistic =>
+        {
+            statistic.HasIndex(item => item.MovieId).IsUnique();
+            statistic.HasOne<Movie>().WithOne().HasForeignKey<MovieStatistic>(item => item.MovieId)
+                .OnDelete(DeleteBehavior.NoAction);
+            statistic.Property(item => item.LastUpdated)
+                .HasConversion(value => value, value => DateTime.SpecifyKind(value, DateTimeKind.Utc));
+        });
         modelBuilder.Entity<Movie>().HasQueryFilter(movie => !movie.IsDeleted);
         modelBuilder.Entity<User>().HasQueryFilter(user => !user.IsDeleted);
         modelBuilder.Entity<Actor>().HasQueryFilter(actor => !actor.IsDeleted);

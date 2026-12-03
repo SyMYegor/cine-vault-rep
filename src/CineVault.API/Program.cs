@@ -1,3 +1,4 @@
+using CineVault.API.BackgroundServices;
 using CineVault.API.Configurations;
 using Microsoft.AspNetCore.Authentication;
 using CineVault.API.Extensions;
@@ -18,6 +19,8 @@ Console.WriteLine($"=== Запуск у середовищі: {environment} ==="
 
 builder.Services.AddCineVaultDbContext(builder.Configuration, builder.Environment);
 builder.Services.AddControllers();
+// ЛР15, завдання 1. Реєстрація служби статистики фільмів. Єгор Садковий.
+builder.Services.AddHostedService<MovieStatsUpdaterService>();
 // ЛР14, завдання 1. Реєстрація кешу пошуку в пам'яті процесу. Єгор Садковий.
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<MovieSearchCache>();

@@ -179,6 +179,40 @@ namespace CineVault.API.Data.Migrations
                     b.ToTable("MovieActors");
                 });
 
+            modelBuilder.Entity("CineVault.API.Data.Entities.MovieStatistic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double>("AverageRating")
+                        .HasColumnType("float");
+
+                    b.Property<int>("CommentsCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("LastUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReviewsCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MovieId")
+                        .IsUnique();
+
+                    b.ToTable("MovieStatistics");
+                });
+
             modelBuilder.Entity("CineVault.API.Data.Entities.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -310,6 +344,15 @@ namespace CineVault.API.Data.Migrations
                     b.Navigation("Actor");
 
                     b.Navigation("Movie");
+                });
+
+            modelBuilder.Entity("CineVault.API.Data.Entities.MovieStatistic", b =>
+                {
+                    b.HasOne("CineVault.API.Data.Entities.Movie", null)
+                        .WithOne()
+                        .HasForeignKey("CineVault.API.Data.Entities.MovieStatistic", "MovieId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("CineVault.API.Data.Entities.Review", b =>

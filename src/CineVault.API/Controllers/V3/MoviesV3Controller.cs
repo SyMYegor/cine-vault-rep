@@ -64,6 +64,12 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return result is null ? ApiNotFound(request, "Movie not found") : ApiOk(result, request);
     }
 
+    // ЛР15, завдання 1. Отримання статистики фільмів у API v3. Єгор Садковий.
+    [HttpGet("statistics")]
+    public async Task<ActionResult<ApiResponse<List<MovieStatisticDto>>>> GetStatistics(
+        [FromQuery] ApiRequest request, CancellationToken cancellationToken)
+        => ApiOk(await service.GetAllStatisticsAsync(cancellationToken), request, "Movie statistics retrieved");
+
     // ЛР12, завдання 3. Пошук фільмів v3. Єгор Садковий.
     [HttpPost("search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
