@@ -1,19 +1,32 @@
 using System.Data;
 using CineVault.API.Data.Entities;
 using CineVault.API.Services;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.BackgroundServices;
 
 // ЛР15, завдання 2. М'яке видалення застарілих фільмів. Єгор Садковий.
 public sealed class OldMoviesCleanerService(IServiceScopeFactory scopeFactory, CineVaultWriteGate writeGate,
-    MovieSearchCache searchCache, MovieReviewsCache reviewsCache) : BackgroundService
+    MovieSearchCache searchCache, MovieReviewsCache reviewsCache,
+    ILogger<OldMoviesCleanerService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(45));
         while (await timer.WaitForNextTickAsync(stoppingToken))
-            await writeGate.RunAsync(() => CleanOldMoviesAsync(stoppingToken), stoppingToken);
+        {
+            try
+            {
+                // ЛР15, завдання 3. Результат циклу в Serilog. Єгор Садковий.
+                var deleted = await writeGate.RunAsync(() => CleanOldMoviesAsync(stoppingToken), stoppingToken);
+                logger.LogInformation("Old movies cleaned: {Deleted} deleted", deleted);
+            }
+            catch (Exception error) when (error is SqlException or DbUpdateException)
+            {
+                logger.LogError(error, "Background task {TaskName} failed", nameof(OldMoviesCleanerService));
+            }
+        }
     }
 
     private async Task<int> CleanOldMoviesAsync(CancellationToken cancellationToken)

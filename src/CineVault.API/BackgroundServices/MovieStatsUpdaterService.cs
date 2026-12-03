@@ -1,17 +1,30 @@
 using System.Data;
 using CineVault.API.Data.Entities;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.BackgroundServices;
 
 // ЛР15, завдання 1. Періодичне оновлення статистики фільмів. Єгор Садковий.
-public sealed class MovieStatsUpdaterService(IServiceScopeFactory scopeFactory) : BackgroundService
+public sealed class MovieStatsUpdaterService(IServiceScopeFactory scopeFactory,
+    ILogger<MovieStatsUpdaterService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         using var timer = new PeriodicTimer(TimeSpan.FromSeconds(30));
         while (await timer.WaitForNextTickAsync(stoppingToken))
-            await UpdateStatsAsync(stoppingToken);
+        {
+            try
+            {
+                // ЛР15, завдання 3. Результат циклу в Serilog. Єгор Садковий.
+                var (added, updated) = await UpdateStatsAsync(stoppingToken);
+                logger.LogInformation("Movie stats updated: {New} new, {Updated} updated", added, updated);
+            }
+            catch (Exception error) when (error is SqlException or DbUpdateException)
+            {
+                logger.LogError(error, "Background task {TaskName} failed", nameof(MovieStatsUpdaterService));
+            }
+        }
     }
 
     private async Task<(int New, int Updated)> UpdateStatsAsync(CancellationToken cancellationToken)
