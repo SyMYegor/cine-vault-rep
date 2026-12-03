@@ -7,7 +7,7 @@ namespace CineVault.API.Services;
 
 // ЛР12, завдання 6. Створення або оновлення єдиного відгуку користувача на фільм. Єгор Садковий.
 public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
-    CineVaultWriteGate writeGate, ILogger<ReviewService> logger)
+    CineVaultWriteGate writeGate, ILogger<ReviewService> logger, MovieSearchCache searchCache)
 {
     public Task<ReviewWriteResult> SaveAsync(int? id, ReviewRequest request, CancellationToken cancellationToken)
         => writeGate.RunAsync(async () =>
@@ -46,6 +46,7 @@ public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
             review.Movie = movie;
             review.User = user;
             await context.SaveChangesAsync(cancellationToken);
+            searchCache.Invalidate();
             logger.LogInformation("Saved review {ReviewId} for movie {MovieId}, user {UserId}; created {Created}",
                 review.Id, movie.Id, user.Id, created);
             return new ReviewWriteResult(created ? ReviewWriteStatus.Created : ReviewWriteStatus.Updated, review);
