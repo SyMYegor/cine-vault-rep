@@ -5,7 +5,7 @@ using CineVault.API.Services;
 
 namespace CineVault.API.Data.Repositories;
 
-public sealed class UserRepository(CineVaultDbContext cineVaultDbContext, MovieSearchCache searchCache)
+public sealed class UserRepository(CineVaultDbContext cineVaultDbContext, MovieSearchCache searchCache, MovieReviewsCache reviewsCache)
     : IUserRepository
 {
 
@@ -27,14 +27,22 @@ public sealed class UserRepository(CineVaultDbContext cineVaultDbContext, MovieS
 
     public async Task Update(User user)
     {
+        var movieIds = await FindReviewedMoviesAsync(user.Id);
         cineVaultDbContext.Users.Update(user);
         await cineVaultDbContext.SaveChangesAsync();
+        await reviewsCache.InvalidateAsync(movieIds);
     }
 
     public async Task Delete(User user)
     {
+        var movieIds = await FindReviewedMoviesAsync(user.Id);
         cineVaultDbContext.Users.Remove(user);
         await cineVaultDbContext.SaveChangesAsync();
         searchCache.Invalidate();
+        await reviewsCache.InvalidateAsync(movieIds);
     }
+
+    private Task<int[]> FindReviewedMoviesAsync(int userId)
+        => cineVaultDbContext.Reviews.Where(review => review.UserId == userId)
+            .Select(review => review.MovieId).Distinct().ToArrayAsync();
 }

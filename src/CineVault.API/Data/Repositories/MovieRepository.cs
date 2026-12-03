@@ -5,7 +5,7 @@ using CineVault.API.Services;
 
 namespace CineVault.API.Data.Repositories;
 
-public sealed class MovieRepository(CineVaultDbContext cineVaultDbContext, MovieSearchCache searchCache)
+public sealed class MovieRepository(CineVaultDbContext cineVaultDbContext, MovieSearchCache searchCache, MovieReviewsCache reviewsCache)
     : IMovieRepository
 {
 
@@ -35,6 +35,7 @@ public sealed class MovieRepository(CineVaultDbContext cineVaultDbContext, Movie
         cineVaultDbContext.Movies.Update(movie);
         await cineVaultDbContext.SaveChangesAsync();
         searchCache.Invalidate();
+        await reviewsCache.InvalidateAsync(movie.Id);
     }
 
     public async Task Delete(Movie movie)
@@ -42,5 +43,6 @@ public sealed class MovieRepository(CineVaultDbContext cineVaultDbContext, Movie
         cineVaultDbContext.Movies.Remove(movie);
         await cineVaultDbContext.SaveChangesAsync();
         searchCache.Invalidate();
+        await reviewsCache.InvalidateAsync(movie.Id);
     }
 }

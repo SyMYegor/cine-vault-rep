@@ -1,4 +1,6 @@
 using CineVault.API.Controllers.Requests;
+using CineVault.API.Controllers.Responses;
+using Mapster;
 using CineVault.API.Data.Entities;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
@@ -7,8 +9,25 @@ namespace CineVault.API.Services;
 
 // ЛР12, завдання 6. Створення або оновлення єдиного відгуку користувача на фільм. Єгор Садковий.
 public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
-    CineVaultWriteGate writeGate, ILogger<ReviewService> logger, MovieSearchCache searchCache)
+    CineVaultWriteGate writeGate, ILogger<ReviewService> logger, MovieSearchCache searchCache, MovieReviewsCache reviewsCache)
 {
+    // ЛР14, завдання 2. Отримання відгуків конкретного фільму через кеш. Єгор Садковий.
+    public Task<ReviewResponse[]?> GetByMovieAsync(int movieId, string? requestId,
+        CancellationToken cancellationToken)
+        => reviewsCache.GetOrLoadAsync(movieId, LoadByMovieAsync, requestId, cancellationToken);
+
+    private async Task<ReviewResponse[]?> LoadByMovieAsync(int movieId, CancellationToken cancellationToken)
+    {
+        var reviews = await context.Reviews.AsNoTracking().Where(review => review.MovieId == movieId)
+            .OrderByDescending(review => review.CreatedAt).ThenByDescending(review => review.Id)
+            .ProjectToType<ReviewResponse>(mapper.Config)
+            .ToArrayAsync(cancellationToken);
+        if (reviews.Length == 0 && !await context.Movies.AnyAsync(movie => movie.Id == movieId, cancellationToken))
+            return null;
+
+        return reviews;
+    }
+
     public Task<ReviewWriteResult> SaveAsync(int? id, ReviewRequest request, CancellationToken cancellationToken)
         => writeGate.RunAsync(async () =>
         {
@@ -33,6 +52,7 @@ public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
                 .OrderBy(review => review.Id).FirstOrDefaultAsync(cancellationToken);
             var review = existing ?? current;
             var created = review is null;
+            var previousMovieId = review?.MovieId;
             if (review is null)
             {
                 review = mapper.Map<Review>(request);
@@ -47,6 +67,7 @@ public sealed class ReviewService(CineVaultDbContext context, IMapper mapper,
             review.User = user;
             await context.SaveChangesAsync(cancellationToken);
             searchCache.Invalidate();
+            await reviewsCache.InvalidateAsync(previousMovieId ?? review.MovieId, review.MovieId);
             logger.LogInformation("Saved review {ReviewId} for movie {MovieId}, user {UserId}; created {Created}",
                 review.Id, movie.Id, user.Id, created);
             return new ReviewWriteResult(created ? ReviewWriteStatus.Created : ReviewWriteStatus.Updated, review);

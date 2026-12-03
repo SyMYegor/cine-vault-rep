@@ -21,6 +21,15 @@ builder.Services.AddControllers();
 // ЛР14, завдання 1. Реєстрація кешу пошуку в пам'яті процесу. Єгор Садковий.
 builder.Services.AddMemoryCache();
 builder.Services.AddSingleton<MovieSearchCache>();
+
+// ЛР14, завдання 2. Розподілений кеш у таблиці dbo.CacheTable на SQL Server. Єгор Садковий.
+builder.Services.AddDistributedSqlServerCache(options =>
+{
+    options.ConnectionString = builder.Configuration.GetCineVaultConnection();
+    options.SchemaName = "dbo";
+    options.TableName = "CacheTable";
+});
+builder.Services.AddSingleton<MovieReviewsCache>();
 // ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
 builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
     RegisteredUserAuthenticationHandler.SchemeName, _ => { });

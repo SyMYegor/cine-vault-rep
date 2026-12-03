@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CineVault.API.Services;
 
 public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILogger<MovieService> logger,
-    CineVaultWriteGate writeGate, MovieSearchCache searchCache)
+    CineVaultWriteGate writeGate, MovieSearchCache searchCache, MovieReviewsCache reviewsCache)
 {
     // ЛР13, завдання 13. Скомпільований запит деталей із вибіркою лише потрібних полів. Єгор Садковий.
     private static readonly Func<CineVaultDbContext, int, CancellationToken, Task<MovieDetailsResponse?>> ReadDetails =
@@ -111,7 +111,7 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
             {
                 if (movies.TryGetValue(id, out var movie) && !reviewedIds.Contains(id))
                 {
-                context.Movies.Remove(movie);
+                    context.Movies.Remove(movie);
                     result.DeletedIds.Add(id);
                     continue;
                 }
@@ -123,7 +123,10 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
 
             await context.SaveChangesAsync(cancellationToken);
             if (result.DeletedIds.Count > 0)
+            {
                 searchCache.Invalidate();
+                await reviewsCache.InvalidateAsync(result.DeletedIds.ToArray());
+            }
             logger.LogInformation("Bulk deleted {Count} movies; {WarningCount} warnings",
                 result.DeletedIds.Count, result.Warnings.Count);
             return result;
