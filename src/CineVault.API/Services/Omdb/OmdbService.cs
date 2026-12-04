@@ -5,7 +5,8 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace CineVault.API.Services.Omdb;
 
 // ЛР16, завдання 4. Запити By ID or Title та By Search через HttpClient. Єгор Садковий.
-public sealed class OmdbService(HttpClient client, IConfiguration configuration) : IOmdbService
+public sealed class OmdbService(HttpClient client, IConfiguration configuration,
+    ILogger<OmdbService> logger) : IOmdbService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -34,7 +35,10 @@ public sealed class OmdbService(HttpClient client, IConfiguration configuration)
     {
         var apiKey = configuration["Omdb:ApiKey"];
         if (string.IsNullOrWhiteSpace(apiKey))
+        {
+            logger.LogWarning("OMDb {Operation} skipped because the API key is missing", operation);
             throw new OmdbUnavailableException("OMDb API key is not configured");
+        }
 
         var query = new Dictionary<string, string?>
         {
@@ -43,17 +47,29 @@ public sealed class OmdbService(HttpClient client, IConfiguration configuration)
         if (year is int releaseYear)
             query["y"] = releaseYear.ToString(CultureInfo.InvariantCulture);
 
+        // ЛР16, завдання 5. Запити й JSON у Serilog без API-ключа. Єгор Садковий.
+        logger.LogInformation("OMDb {Operation} requested for {Value}, year {Year}",
+            operation, Redact(value, apiKey), year);
         try
         {
             using var response = await send(QueryHelpers.AddQueryString(string.Empty, query), cancellationToken);
             var json = await response.Content.ReadAsStringAsync(cancellationToken);
+            var safeJson = Redact(json, apiKey);
             if (!response.IsSuccessStatusCode)
+            {
+                logger.LogWarning("OMDb {Operation} HTTP {StatusCode}: {ResponseJson}",
+                    operation, (int)response.StatusCode, safeJson);
                 throw new OmdbUnavailableException("OMDb returned an unsuccessful HTTP status");
+            }
 
+            logger.LogInformation("OMDb {Operation} HTTP {StatusCode}: {ResponseJson}",
+                operation, (int)response.StatusCode, safeJson);
             var result = JsonSerializer.Deserialize<T>(json, JsonOptions);
             if (string.Equals(result?.Response, "True", StringComparison.OrdinalIgnoreCase))
                 return result;
 
+            logger.LogWarning("OMDb {Operation} returned an error: {Error}",
+                operation, Redact(result?.Error ?? "Missing Response flag", apiKey));
             if (string.Equals(result?.Error, "Movie not found!", StringComparison.OrdinalIgnoreCase))
                 return null;
 
@@ -62,7 +78,12 @@ public sealed class OmdbService(HttpClient client, IConfiguration configuration)
         catch (Exception error) when (error is HttpRequestException or JsonException
             || error is OperationCanceledException && !cancellationToken.IsCancellationRequested)
         {
+            logger.LogWarning("OMDb {Operation} failed: {ErrorType}", operation, error.GetType().Name);
             throw new OmdbUnavailableException("OMDb did not return a usable response");
         }
     }
+
+    private static string Redact(string value, string key)
+        => value.Replace(key, "***", StringComparison.OrdinalIgnoreCase)
+            .Replace(Uri.EscapeDataString(key), "***", StringComparison.OrdinalIgnoreCase);
 }
