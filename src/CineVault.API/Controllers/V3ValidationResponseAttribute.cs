@@ -64,6 +64,10 @@ internal sealed class V3ValidationResponseAttribute : Attribute,
 
     private static async Task<string?> ReadRequestIdAsync(HttpRequest request)
     {
+        // ЛР16, завдання 7. Ідентифікатор GET-запиту в помилці валідації. Єгор Садковий.
+        if (HttpMethods.IsGet(request.Method))
+            return request.Query["requestId"].FirstOrDefault() ?? request.HttpContext.TraceIdentifier;
+
         if (!request.HasJsonContentType() || !request.Body.CanSeek)
         {
             return null;
