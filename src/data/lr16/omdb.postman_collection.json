@@ -1,0 +1,125 @@
+{
+  "info": {
+    "name": "CineVault LR16 - OMDb",
+    "description": "ЛР16, завдання 2. Запити By Title та By Search. Єгор Садковий.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "omdbBaseUrl",
+      "value": "https://www.omdbapi.com"
+    },
+    {
+      "key": "omdbApiKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "By Title - Inception",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"OMDb Response True\", () => pm.expect(pm.response.json().Response).to.eql(\"True\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{omdbBaseUrl}}/?apikey={{omdbApiKey}}&type=movie&plot=short&r=json&t=Inception&y=2010",
+          "host": [
+            "{{omdbBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{omdbApiKey}}"
+            },
+            {
+              "key": "type",
+              "value": "movie"
+            },
+            {
+              "key": "plot",
+              "value": "short"
+            },
+            {
+              "key": "r",
+              "value": "json"
+            },
+            {
+              "key": "t",
+              "value": "Inception"
+            },
+            {
+              "key": "y",
+              "value": "2010"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "By Search - Inception, 2010",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"OMDb Response True\", () => pm.expect(pm.response.json().Response).to.eql(\"True\"));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{omdbBaseUrl}}/?apikey={{omdbApiKey}}&type=movie&plot=short&r=json&s=Inception&y=2010",
+          "host": [
+            "{{omdbBaseUrl}}"
+          ],
+          "path": [
+            ""
+          ],
+          "query": [
+            {
+              "key": "apikey",
+              "value": "{{omdbApiKey}}"
+            },
+            {
+              "key": "type",
+              "value": "movie"
+            },
+            {
+              "key": "plot",
+              "value": "short"
+            },
+            {
+              "key": "r",
+              "value": "json"
+            },
+            {
+              "key": "s",
+              "value": "Inception"
+            },
+            {
+              "key": "y",
+              "value": "2010"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
