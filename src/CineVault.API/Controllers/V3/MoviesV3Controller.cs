@@ -89,6 +89,43 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         [FromQuery] ApiRequest request, CancellationToken cancellationToken)
         => ApiOk(await service.GetAllStatisticsAsync(cancellationToken), request, "Movie statistics retrieved");
 
+    // ЛР16, завдання 7. Пошук у OMDb і отримання деталей за IMDb ID. Єгор Садковий.
+    [HttpGet("omdb-search")]
+    [ProducesResponseType<ApiResponse<List<OmdbMovieSearchResponse>>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status503ServiceUnavailable)]
+    public async Task<ActionResult<ApiResponse<List<OmdbMovieSearchResponse>>>> SearchOmdb(
+        [FromQuery] OmdbSearchRequest request, CancellationToken cancellationToken)
+    {
+        var apiRequest = new ApiRequest<OmdbSearchRequest>
+        {
+            RequestId = request.RequestId ?? HttpContext.TraceIdentifier,
+            ClientName = request.ClientName ?? "CineVault",
+            Data = request
+        };
+        try
+        {
+            var matches = await omdbService.SearchAsync(request.SearchFilter!.Trim(), request.YearOfRelease,
+                cancellationToken);
+            var result = new List<OmdbMovieSearchResponse>();
+            if (matches is not null)
+            {
+                foreach (var item in matches.Search)
+                {
+                    var details = string.IsNullOrEmpty(item.ImdbId)
+                        ? null
+                        : await omdbService.GetByIdOrTitleAsync(item.ImdbId, cancellationToken);
+                    result.Add(OmdbMovieSearchResponse.FromOmdb(item, details));
+                }
+            }
+
+            return ApiOk(result, apiRequest, "OMDb search completed");
+        }
+        catch (OmdbUnavailableException error)
+        {
+            return Reply<object?>(StatusCodes.Status503ServiceUnavailable, null, apiRequest.RequestId, error.Message);
+        }
+    }
+
     // ЛР12, завдання 3. Пошук фільмів v3. Єгор Садковий.
     [HttpPost("search")]
     [ProducesResponseType(StatusCodes.Status200OK)]
