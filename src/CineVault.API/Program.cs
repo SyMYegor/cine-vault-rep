@@ -6,6 +6,7 @@ using CineVault.API.Services;
 using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
 using Polly;
+using CineVault.API.Services.Omdb;
 
 [assembly: ApiController]
 
@@ -29,7 +30,8 @@ builder.Services.AddHttpClient("Omdb", client =>
 .RemoveAllLoggers()
 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
 .AddTransientHttpErrorPolicy(policy => policy.WaitAndRetryAsync(1,
-    _ => TimeSpan.FromMilliseconds(300), (outcome, _) => outcome.Result?.Dispose()));
+    _ => TimeSpan.FromMilliseconds(300), (outcome, _) => outcome.Result?.Dispose()))
+.AddTypedClient<IOmdbService, OmdbService>();
 // ЛР15, завдання 1. Реєстрація служби статистики фільмів. Єгор Садковий.
 builder.Services.AddHostedService<MovieStatsUpdaterService>();
 // ЛР15, завдання 2. Реєстрація служби очищення фільмів. Єгор Садковий.
