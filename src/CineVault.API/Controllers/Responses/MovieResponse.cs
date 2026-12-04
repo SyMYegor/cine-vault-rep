@@ -2,7 +2,7 @@
 
 namespace CineVault.API.Controllers.Responses;
 
-public sealed class MovieResponse
+public class MovieResponse
 {
     public required int Id { get; set; }
     public required string Title { get; set; }

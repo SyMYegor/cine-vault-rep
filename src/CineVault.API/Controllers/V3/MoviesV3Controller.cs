@@ -8,6 +8,7 @@ using CineVault.API.Data.Interfaces;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 using CineVault.API.Services;
+using CineVault.API.Services.Omdb;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -17,7 +18,8 @@ namespace CineVault.API.Controllers.V3;
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
 public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper,
-    MovieService service, CineVaultWriteGate writeGate, MovieSearchCache searchCache) : BaseV3Controller
+    MovieService service, CineVaultWriteGate writeGate, MovieSearchCache searchCache, IOmdbService omdbService)
+    : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -27,15 +29,32 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         return ApiOk(mapper.Map<MovieResponse[]>(items), request);
     }
 
+    // ЛР16, завдання 6. Збагачення локального фільму за назвою. Єгор Садковий.
     [HttpPost("{id:int}/get")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ApiResponse<MovieResponse>>> GetById(int id, [FromBody] ApiRequest request)
+    public async Task<ActionResult<ApiResponse<MovieOmdbResponse>>> GetById(int id, [FromBody] ApiRequest request,
+        CancellationToken cancellationToken)
     {
         var movie = await repository.GetById(id);
-        return movie is null
-            ? ApiNotFound(request, "Movie not found")
-            : ApiOk(mapper.Map<MovieResponse>(movie), request);
+        if (movie is null)
+            return ApiNotFound(request, "Movie not found");
+
+        var result = mapper.Map<MovieOmdbResponse>(mapper.Map<MovieResponse>(movie));
+        try
+        {
+            var details = await omdbService.GetByIdOrTitleAsync(movie.Title, cancellationToken);
+            result.Runtime = details?.Runtime;
+            result.Awards = details?.Awards;
+            result.ImdbRating = details?.ImdbRating;
+            result.RottenTomatoesRating = details?.RottenTomatoesRating;
+        }
+        catch (OmdbUnavailableException)
+        {
+            // Локальні дані залишаються доступними при помилці OMDb. Єгор Садковий.
+        }
+
+        return ApiOk(result, request);
     }
 
     // ЛР12, завдання 1. Масове створення фільмів v3. Єгор Садковий.
