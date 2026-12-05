@@ -1,0 +1,11 @@
+{
+  "requestId": "lr17-search",
+  "clientName": "CineVault-LR17",
+  "data": {
+    "title": "Inception",
+    "yearFrom": 2010,
+    "yearTo": 2010,
+    "page": 1,
+    "pageSize": 10
+  }
+}
