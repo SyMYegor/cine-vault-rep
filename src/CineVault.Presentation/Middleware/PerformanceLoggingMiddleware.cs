@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace CineVault.API.Middleware;
+namespace CineVault.Presentation.Middleware;
 
 // ЛР9, завдання 6. Вимірювання часу HTTP-запитів. Єгор Садковий.
 public sealed partial class PerformanceLoggingMiddleware(

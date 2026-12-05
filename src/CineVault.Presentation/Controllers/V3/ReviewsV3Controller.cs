@@ -1,42 +1,36 @@
-using CineVault.Infrastructure.Caching;
+using CineVault.Application.Interfaces;
+using CineVault.Application.Services;
 using Asp.Versioning;
-using CineVault.API.Common.Requests;
-using CineVault.API.Common.Responses;
+using CineVault.Presentation.Common.Requests;
+using CineVault.Presentation.Common.Responses;
 using CineVault.Application.DTOs.Requests;
 using CineVault.Application.DTOs.Responses;
-using CineVault.Domain.Entities;
-using CineVault.Domain.Interfaces;
-using Mapster;
 using Microsoft.AspNetCore.Mvc;
-using CineVault.API.Services;
 
-namespace CineVault.API.Controllers.V3;
+namespace CineVault.Presentation.Controllers.V3;
 
 // ЛР10, завдання 4. Уніфіковані запити й відповіді Reviews v3. Єгор Садковий.
 // ЛР11, завдання 4. Мапінг Reviews через Adapt. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("Reviews")]
 [Route("api/v{version:apiVersion}/reviews")]
-public sealed class ReviewsV3Controller(IReviewRepository repository,
-    ReviewService service, CineVaultWriteGate writeGate) : BaseV3Controller
+// ЛР17, завдання 5. Контролер працює через контракт Application. Єгор Садковий.
+public sealed class ReviewsV3Controller(IReviewService service) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<ReviewResponse[]>>> GetAll([FromBody] ApiRequest request)
-    {
-        var items = await repository.GetAllWithDetails();
-        return ApiOk(items.Adapt<ReviewResponse[]>(), request);
-    }
+        => ApiOk(await service.GetAllAsync(), request);
 
     [HttpPost("{id:int}/get")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<ReviewResponse>>> GetById(int id, [FromBody] ApiRequest request)
     {
-        var review = await repository.GetByIdWithDetails(id);
+        var review = await service.GetByIdAsync(id);
         return review is null
             ? ApiNotFound(request, "Review not found")
-            : ApiOk(review.Adapt<ReviewResponse>(), request);
+            : ApiOk(review, request);
     }
 
     // ЛР14, завдання 2. Список відгуків фільму з розподіленим SQL-кешем. Єгор Садковий.
@@ -78,7 +72,7 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
         var result = await service.SaveAsync(id, request.Data!, cancellationToken);
         return result.Review is null
             ? ReviewWriteError(result.Status, request)
-            : ApiOk(result.Review.Adapt<ReviewResponse>(), request, "Review updated");
+            : ApiOk(result.Review, request, "Review updated");
     }
 
     private static ObjectResult ReviewWriteError(ReviewWriteStatus status, ApiRequest request)
@@ -92,17 +86,9 @@ public sealed class ReviewsV3Controller(IReviewRepository repository,
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
         CancellationToken cancellationToken)
-        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
-        {
-            var review = await repository.GetByIdWithDetails(id);
-            if (review is null)
-            {
-                return ApiNotFound(request, "Review not found");
-            }
-
-            await repository.Delete(review);
-            return ApiOk<object?>(null, request, "Review deleted");
-        }, cancellationToken);
+        => await service.DeleteAsync(id, cancellationToken)
+            ? ApiOk<object?>(null, request, "Review deleted")
+            : ApiNotFound(request, "Review not found");
 }

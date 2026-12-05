@@ -1,10 +1,11 @@
 using CineVault.Infrastructure;
 using CineVault.Infrastructure.Persistence;
-using CineVault.API.Configurations;
+using CineVault.Presentation.Configurations;
 using Microsoft.AspNetCore.Authentication;
-using CineVault.API.Extensions;
-using CineVault.API.Services;
-using CineVault.API.Middleware;
+using CineVault.Presentation.Extensions;
+using CineVault.Application.Services;
+using CineVault.Application.Interfaces;
+using CineVault.Presentation.Middleware;
 using Microsoft.AspNetCore.Mvc;
 
 [assembly: ApiController]
@@ -24,11 +25,12 @@ builder.Services.AddControllers();
 // ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
 builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
     RegisteredUserAuthenticationHandler.SchemeName, _ => { });
-builder.Services.AddScoped<MovieService>();
-builder.Services.AddScoped<ActorService>();
-builder.Services.AddScoped<UserService>();
-builder.Services.AddScoped<CommentService>();
-builder.Services.AddScoped<ReviewService>();
+// ЛР17, завдання 5. Прикладні сервіси для контролерів. Єгор Садковий.
+builder.Services.AddScoped<IMovieService, MovieService>();
+builder.Services.AddScoped<IActorService, ActorService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ICommentService, CommentService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
 builder.Services.AddMapster(typeof(CineVault.Application.Mappings.MappingConfig), typeof(Program));
 // Основа ЛР10. Підключення версійності зі Swagger. Єгор Садковий.

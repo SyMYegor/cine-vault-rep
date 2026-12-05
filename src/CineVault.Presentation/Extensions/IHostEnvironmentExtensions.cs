@@ -1,6 +1,6 @@
-﻿using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting;
 
-namespace CineVault.API.Extensions;
+namespace CineVault.Presentation.Extensions;
 
 // Завдання 8. Перевірка середовища Local. Єгор Садковий.
 public static class IHostEnvironmentExtensions

@@ -2,7 +2,7 @@ using Serilog;
 using Serilog.Extensions.Logging;
 using Serilog.Formatting.Json;
 
-namespace CineVault.API.Extensions;
+namespace CineVault.Presentation.Extensions;
 
 public static class LoggingExtensions
 {

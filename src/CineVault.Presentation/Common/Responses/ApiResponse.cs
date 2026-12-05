@@ -1,4 +1,4 @@
-namespace CineVault.API.Common.Responses;
+namespace CineVault.Presentation.Common.Responses;
 
 // ЛР10, завдання 1. Спільні поля та статус відповіді. Єгор Садковий.
 public class ApiResponse

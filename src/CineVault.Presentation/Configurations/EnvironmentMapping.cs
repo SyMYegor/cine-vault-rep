@@ -1,7 +1,7 @@
-using CineVault.API.Controllers.V3;
+using CineVault.Presentation.Controllers.V3;
 using Mapster;
 
-namespace CineVault.API.Configurations;
+namespace CineVault.Presentation.Configurations;
 
 // ЛР17, завдання 5. Конфігурація мапінгу середовища Web API. Єгор Садковий.
 public sealed class EnvironmentMapping : IRegister

@@ -5,15 +5,15 @@ using Microsoft.Extensions.Configuration;
 using System.Data;
 using CineVault.Infrastructure.Persistence;
 using CineVault.Domain.Entities;
-using CineVault.Infrastructure.Caching;
+using CineVault.Application.Interfaces;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.Infrastructure.BackgroundServices;
 
 // ЛР15, завдання 2. М'яке видалення застарілих фільмів. Єгор Садковий.
-public sealed class OldMoviesCleanerService(IServiceScopeFactory scopeFactory, CineVaultWriteGate writeGate,
-    MovieSearchCache searchCache, MovieReviewsCache reviewsCache,
+public sealed class OldMoviesCleanerService(IServiceScopeFactory scopeFactory, ICineVaultWriteGate writeGate,
+    IMovieSearchCache searchCache, IMovieReviewsCache reviewsCache,
     ILogger<OldMoviesCleanerService> logger) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

@@ -1,7 +1,7 @@
-﻿using Asp.Versioning;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CineVault.API.Controllers;
+namespace CineVault.Presentation.Controllers;
 
 // ЛР8 завд 7 і 8. Дві версії методів AppInfo
 [ApiController]

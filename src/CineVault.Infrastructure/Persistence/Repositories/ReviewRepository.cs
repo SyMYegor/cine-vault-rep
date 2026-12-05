@@ -2,11 +2,11 @@ using CineVault.Infrastructure.Persistence;
 using CineVault.Domain.Entities;
 using CineVault.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using CineVault.Infrastructure.Caching;
+using CineVault.Application.Interfaces;
 
 namespace CineVault.Infrastructure.Persistence.Repositories;
 
-public sealed class ReviewRepository(CineVaultDbContext cineVaultDbContext, MovieSearchCache searchCache, MovieReviewsCache reviewsCache)
+public sealed class ReviewRepository(CineVaultDbContext cineVaultDbContext, IMovieSearchCache searchCache, IMovieReviewsCache reviewsCache)
     : IReviewRepository
 {
 

@@ -4,7 +4,7 @@ using CineVault.Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Asp.Versioning;
 
-namespace CineVault.API.Controllers;
+namespace CineVault.Presentation.Controllers;
 
 // ЛР8, завдання 6 і 7. Окремий контролер Movies для v2
 [ApiVersion(2.0)]

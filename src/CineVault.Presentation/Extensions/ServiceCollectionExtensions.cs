@@ -1,12 +1,12 @@
 using CineVault.Domain.Entities;
 using Asp.Versioning;
-using CineVault.API.Configurations;
+using CineVault.Presentation.Configurations;
 using Microsoft.Extensions.Options;
 using Mapster;
 using MapsterMapper;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace CineVault.API.Extensions;
+namespace CineVault.Presentation.Extensions;
 
 public static class ServiceCollectionExtensions
 {

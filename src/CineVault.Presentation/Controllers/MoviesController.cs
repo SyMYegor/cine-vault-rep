@@ -4,7 +4,7 @@ using CineVault.Domain.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 using Asp.Versioning;
 
-namespace CineVault.API.Controllers;
+namespace CineVault.Presentation.Controllers;
 
 // Основа ЛР10. Маршрути v1 з ЛР8. Єгор Садковий.
 [ApiVersion(1.0, Deprecated = true)]

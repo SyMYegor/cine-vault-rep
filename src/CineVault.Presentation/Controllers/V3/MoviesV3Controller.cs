@@ -1,35 +1,28 @@
-using CineVault.Infrastructure.Caching;
+using CineVault.Application.Interfaces;
 using Asp.Versioning;
-using CineVault.API.Controllers.Binding;
-using CineVault.API.Common.Requests;
-using CineVault.API.Common.Responses;
+using CineVault.Presentation.Controllers.Binding;
+using CineVault.Presentation.Common.Requests;
+using CineVault.Presentation.Common.Responses;
 using CineVault.Application.DTOs.Requests;
 using CineVault.Application.DTOs.Responses;
-using CineVault.Domain.Entities;
-using CineVault.Domain.Interfaces;
-using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
-using CineVault.API.Services;
 using CineVault.Application.Omdb;
 
-namespace CineVault.API.Controllers.V3;
+namespace CineVault.Presentation.Controllers.V3;
 
 // ЛР10, завдання 4. Уніфіковані запити й відповіді Movies v3. Єгор Садковий.
 // ЛР11, завдання 4. Мапінг Movies через IMapper із DI. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("Movies")]
 [Route("api/v{version:apiVersion}/movies")]
-public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapper,
-    MovieService service, CineVaultWriteGate writeGate, MovieSearchCache searchCache, IOmdbService omdbService)
+// ЛР17, завдання 5. Контролер працює через контракт Application. Єгор Садковий.
+public sealed class MoviesV3Controller(IMovieService service)
     : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<ActionResult<ApiResponse<MovieResponse[]>>> GetAll([FromBody] ApiRequest request)
-    {
-        var items = await repository.GetAll();
-        return ApiOk(mapper.Map<MovieResponse[]>(items), request);
-    }
+        => ApiOk(await service.GetAllAsync(), request);
 
     // ЛР16, завдання 6. Збагачення локального фільму за назвою. Єгор Садковий.
     [HttpPost("{id:int}/get")]
@@ -38,25 +31,8 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     public async Task<ActionResult<ApiResponse<MovieOmdbResponse>>> GetById(int id, [FromBody] ApiRequest request,
         CancellationToken cancellationToken)
     {
-        var movie = await repository.GetById(id);
-        if (movie is null)
-            return ApiNotFound(request, "Movie not found");
-
-        var result = mapper.Map<MovieOmdbResponse>(mapper.Map<MovieResponse>(movie));
-        try
-        {
-            var details = await omdbService.GetByIdOrTitleAsync(movie.Title, cancellationToken);
-            result.Runtime = details?.Runtime;
-            result.Awards = details?.Awards;
-            result.ImdbRating = details?.ImdbRating;
-            result.RottenTomatoesRating = details?.RottenTomatoesRating;
-        }
-        catch (OmdbUnavailableException)
-        {
-            // Локальні дані залишаються доступними при помилці OMDb. Єгор Садковий.
-        }
-
-        return ApiOk(result, request);
+        var movie = await service.GetByIdAsync(id, cancellationToken);
+        return movie is null ? ApiNotFound(request, "Movie not found") : ApiOk(movie, request);
     }
 
     // ЛР12, завдання 1. Масове створення фільмів v3. Єгор Садковий.
@@ -106,20 +82,7 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
         };
         try
         {
-            var matches = await omdbService.SearchAsync(request.SearchFilter!.Trim(), request.YearOfRelease,
-                cancellationToken);
-            var result = new List<OmdbMovieSearchResponse>();
-            if (matches is not null)
-            {
-                foreach (var item in matches.Search)
-                {
-                    var details = string.IsNullOrEmpty(item.ImdbId)
-                        ? null
-                        : await omdbService.GetByIdOrTitleAsync(item.ImdbId, cancellationToken);
-                    result.Add(OmdbMovieSearchResponse.FromOmdb(item, details));
-                }
-            }
-
+            var result = await service.SearchOmdbAsync(request.SearchFilter!, request.YearOfRelease, cancellationToken);
             return ApiOk(result, apiRequest, "OMDb search completed");
         }
         catch (OmdbUnavailableException error)
@@ -134,7 +97,7 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     public async Task<ActionResult<ApiResponse<PagedResult<MovieResponse>>>> SearchMovies(
         [FromBody] ApiRequest<MovieSearchRequest> request, CancellationToken cancellationToken)
         // ЛР14, завдання 1. Кешуємо дані пошуку, а відповідь формуємо для поточного запиту. Єгор Садковий.
-        => ApiOk(await searchCache.GetOrLoadAsync(request.Data!, service.SearchAsync, request.RequestId,
+        => ApiOk(await service.SearchAsync(request.Data!, request.RequestId,
             cancellationToken), request, "Movies found");
 
     // ЛР12, завдання 8. Ідентифікатор створеної сутності в data. Єгор Садковий.
@@ -143,9 +106,8 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     [ProducesResponseType(StatusCodes.Status201Created)]
     public async Task<ActionResult<ApiResponse<int>>> Create([FromBody] ApiRequest<MovieRequest> request)
     {
-        var movie = mapper.Map<Movie>(request.Data!);
-        await repository.Create(movie);
-        return ApiCreated(movie.Id, request, "Movie created");
+        var id = await service.CreateAsync(request.Data!);
+        return ApiCreated(id, request, "Movie created");
     }
 
     [HttpPut("{id:int}")]
@@ -153,15 +115,8 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<ApiResponse<MovieResponse>>> Update(int id, [FromBody] ApiRequest<MovieRequest> request)
     {
-        var movie = await repository.GetById(id);
-        if (movie is null)
-        {
-            return ApiNotFound(request, "Movie not found");
-        }
-
-        mapper.Map(request.Data!, movie);
-        await repository.Update(movie);
-        return ApiOk(mapper.Map<MovieResponse>(movie), request, "Movie updated");
+        var movie = await service.UpdateAsync(id, request.Data!);
+        return movie is null ? ApiNotFound(request, "Movie not found") : ApiOk(movie, request, "Movie updated");
     }
 
     // ЛР13, завдання 10. Окремий маршрут перевірки ознаки видалення. Єгор Садковий.
@@ -189,17 +144,9 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     [HttpDelete("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status404NotFound)]
-    public Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
+    public async Task<ActionResult<ApiResponse<object?>>> Delete(int id, [FromBody] ApiRequest request,
         CancellationToken cancellationToken)
-        => writeGate.RunAsync<ActionResult<ApiResponse<object?>>>(async () =>
-        {
-            var movie = await repository.GetById(id);
-            if (movie is null)
-            {
-                return ApiNotFound(request, "Movie not found");
-            }
-
-            await repository.Delete(movie);
-            return ApiOk<object?>(null, request, "Movie deleted");
-        }, cancellationToken);
+        => await service.DeleteAsync(id, cancellationToken)
+            ? ApiOk<object?>(null, request, "Movie deleted")
+            : ApiNotFound(request, "Movie not found");
 }

@@ -1,22 +1,23 @@
+using CineVault.Application.Interfaces;
 using Asp.Versioning;
-using CineVault.API.Common.Requests;
-using CineVault.API.Common.Responses;
+using CineVault.Presentation.Common.Requests;
+using CineVault.Presentation.Common.Responses;
 using CineVault.Application.DTOs.Requests;
 using CineVault.Application.DTOs.Responses;
-using CineVault.API.Services;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
-using CineVault.API.Configurations;
+using CineVault.Presentation.Configurations;
 using Microsoft.AspNetCore.Authentication;
 using System.Security.Claims;
 
-namespace CineVault.API.Controllers.V3;
+namespace CineVault.Presentation.Controllers.V3;
 
 // ЛР12, завдання 4. CRUD коментарів з уніфікованими відповідями v3. Єгор Садковий.
 [ApiVersion(3.0)]
 [ControllerName("Comments")]
 [Route("api/v{version:apiVersion}/comments")]
-public sealed class CommentsV3Controller(CommentService service, IMapper mapper) : BaseV3Controller
+// ЛР17, завдання 5. Контролер працює через контракт Application. Єгор Садковий.
+public sealed class CommentsV3Controller(ICommentService service, IMapper mapper) : BaseV3Controller
 {
     [HttpPost("list")]
     [ProducesResponseType(StatusCodes.Status200OK)]

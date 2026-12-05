@@ -1,6 +1,6 @@
-﻿using Asp.Versioning.ApiExplorer;
+using Asp.Versioning.ApiExplorer;
 
-namespace CineVault.API.Extensions;
+namespace CineVault.Presentation.Extensions;
 
 // ЛР8 завд 4. Перемикач версій у Swagger UI
 public static class ApplicationBuilderExtensions

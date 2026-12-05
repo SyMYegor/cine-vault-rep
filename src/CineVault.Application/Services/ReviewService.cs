@@ -76,7 +76,7 @@ public sealed class ReviewService(IReviewRepository repository, IReviewData data
             await reviewsCache.InvalidateAsync(previousMovieId ?? review.MovieId, review.MovieId);
             logger.LogInformation("Saved review {ReviewId} for movie {MovieId}, user {UserId}; created {Created}",
                 review.Id, movie.Id, user.Id, created);
-            return new ReviewWriteResult(created ? ReviewWriteStatus.Created : ReviewWriteStatus.Updated, review);
+            return new ReviewWriteResult(created ? ReviewWriteStatus.Created : ReviewWriteStatus.Updated, review.Adapt<ReviewResponse>());
         }, cancellationToken);
 }
 
@@ -89,4 +89,4 @@ public enum ReviewWriteStatus
     InvalidRating
 }
 
-public sealed record ReviewWriteResult(ReviewWriteStatus Status, Review? Review = null);
+public sealed record ReviewWriteResult(ReviewWriteStatus Status, ReviewResponse? Review = null);

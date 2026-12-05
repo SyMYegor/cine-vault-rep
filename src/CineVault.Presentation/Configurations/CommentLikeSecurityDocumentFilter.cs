@@ -1,7 +1,7 @@
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace CineVault.API.Configurations;
+namespace CineVault.Presentation.Configurations;
 
 // ЛР12, завдання 5. Авторизація в Swagger для маршруту лайків. Єгор Садковий.
 public sealed class CommentLikeSecurityDocumentFilter : IDocumentFilter

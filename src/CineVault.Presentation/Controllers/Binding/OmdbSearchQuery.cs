@@ -1,7 +1,7 @@
 using CineVault.Application.DTOs.Requests;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CineVault.API.Controllers.Binding;
+namespace CineVault.Presentation.Controllers.Binding;
 
 // ЛР17, завдання 5. Прив'язка зовнішніх параметрів s і y у Web API. Єгор Садковий.
 public sealed class OmdbSearchQuery : OmdbSearchRequest

@@ -1,8 +1,8 @@
-using CineVault.API.Common.Requests;
-using CineVault.API.Common.Responses;
+using CineVault.Presentation.Common.Requests;
+using CineVault.Presentation.Common.Responses;
 using Microsoft.AspNetCore.Mvc;
 
-namespace CineVault.API.Controllers;
+namespace CineVault.Presentation.Controllers;
 
 // ЛР10, завдання 3. Єдиний формат успіху та помилок v3. Єгор Садковий.
 [ApiController]

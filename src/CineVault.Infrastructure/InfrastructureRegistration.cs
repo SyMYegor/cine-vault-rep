@@ -28,8 +28,7 @@ public static class InfrastructureRegistration
         services.AddScoped<IReviewData>(provider => provider.GetRequiredService<CineVaultStore>());
         services.AddScoped<IActorData>(provider => provider.GetRequiredService<CineVaultStore>());
         services.AddScoped<ICommentData>(provider => provider.GetRequiredService<CineVaultStore>());
-        services.AddSingleton<CineVaultWriteGate>();
-        services.AddSingleton<ICineVaultWriteGate>(provider => provider.GetRequiredService<CineVaultWriteGate>());
+        services.AddSingleton<ICineVaultWriteGate, CineVaultWriteGate>();
         // ЛР16, завдання 3. Іменований HttpClient та одна повторна спроба через Polly. Єгор Садковий.
         services.AddHttpClient("Omdb", client =>
         {
@@ -47,7 +46,7 @@ public static class InfrastructureRegistration
         services.AddHostedService<OldMoviesCleanerService>();
         // ЛР14, завдання 1. Реєстрація кешу пошуку в пам'яті процесу. Єгор Садковий.
         services.AddMemoryCache();
-        services.AddSingleton<MovieSearchCache>();
+        services.AddSingleton<IMovieSearchCache, MovieSearchCache>();
 
         // ЛР14, завдання 2. Розподілений кеш у таблиці dbo.CacheTable на SQL Server. Єгор Садковий.
         services.AddDistributedSqlServerCache(options =>
@@ -56,9 +55,7 @@ public static class InfrastructureRegistration
             options.SchemaName = "dbo";
             options.TableName = "CacheTable";
         });
-        services.AddSingleton<MovieReviewsCache>();
-        services.AddSingleton<IMovieSearchCache>(provider => provider.GetRequiredService<MovieSearchCache>());
-        services.AddSingleton<IMovieReviewsCache>(provider => provider.GetRequiredService<MovieReviewsCache>());
+        services.AddSingleton<IMovieReviewsCache, MovieReviewsCache>();
         return services;
     }
 

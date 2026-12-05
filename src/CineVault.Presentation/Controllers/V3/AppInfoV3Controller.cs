@@ -1,10 +1,10 @@
 using Asp.Versioning;
-using CineVault.API.Common.Requests;
-using CineVault.API.Common.Responses;
+using CineVault.Presentation.Common.Requests;
+using CineVault.Presentation.Common.Responses;
 using Microsoft.AspNetCore.Mvc;
 using Mapster;
 
-namespace CineVault.API.Controllers.V3;
+namespace CineVault.Presentation.Controllers.V3;
 
 // ЛР10, завдання 4. Середовище застосунку у відповіді v3. Єгор Садковий.
 // ЛР11, завдання 4. Мапінг даних середовища AppInfo. Єгор Садковий.

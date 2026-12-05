@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
-namespace CineVault.API.Controllers;
+namespace CineVault.Presentation.Controllers;
 
 // ЛР10, завдання 3. Уніфікація автоматичних помилок валідації v3. Єгор Садковий.
 [AttributeUsage(AttributeTargets.Class, Inherited = true)]

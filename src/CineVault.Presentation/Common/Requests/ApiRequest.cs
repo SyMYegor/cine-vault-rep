@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace CineVault.API.Common.Requests;
+namespace CineVault.Presentation.Common.Requests;
 
 // ЛР10, завдання 2. Ідентифікатор запиту та ім'я клієнта. Єгор Садковий.
 public class ApiRequest

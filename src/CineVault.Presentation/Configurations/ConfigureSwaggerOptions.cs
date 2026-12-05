@@ -1,9 +1,9 @@
-﻿using Asp.Versioning.ApiExplorer;
+using Asp.Versioning.ApiExplorer;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using Swashbuckle.AspNetCore.SwaggerGen;
 
-namespace CineVault.API.Configurations;
+namespace CineVault.Presentation.Configurations;
 
 // ЛР8 завд 2 і 8. Документи Swagger для версій API
 public sealed class ConfigureSwaggerOptions(IServiceProvider provider)
