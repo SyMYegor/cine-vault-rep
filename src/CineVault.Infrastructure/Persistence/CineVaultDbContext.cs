@@ -1,4 +1,4 @@
-using CineVault.Domain.Entities;
+﻿using CineVault.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using CineVault.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore.ChangeTracking;

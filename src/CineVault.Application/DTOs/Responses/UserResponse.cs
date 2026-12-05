@@ -1,4 +1,4 @@
-using CineVault.Domain.Entities;
+﻿using CineVault.Domain.Entities;
 
 namespace CineVault.Application.DTOs.Responses;
 

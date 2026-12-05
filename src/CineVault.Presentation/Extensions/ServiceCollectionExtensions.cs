@@ -1,4 +1,4 @@
-using CineVault.Domain.Entities;
+﻿using CineVault.Domain.Entities;
 using Asp.Versioning;
 using CineVault.Presentation.Configurations;
 using Microsoft.Extensions.Options;

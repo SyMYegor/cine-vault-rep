@@ -1,4 +1,4 @@
-using CineVault.Infrastructure.Persistence;
+﻿using CineVault.Infrastructure.Persistence;
 using CineVault.Domain.Entities;
 using CineVault.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
