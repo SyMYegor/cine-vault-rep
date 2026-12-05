@@ -1,3 +1,4 @@
+using CineVault.Infrastructure.Caching;
 using Asp.Versioning;
 using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;

@@ -1,13 +1,11 @@
-using CineVault.API.BackgroundServices;
+using CineVault.Infrastructure;
+using CineVault.Infrastructure.Persistence;
 using CineVault.API.Configurations;
 using Microsoft.AspNetCore.Authentication;
 using CineVault.API.Extensions;
 using CineVault.API.Services;
 using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
-using Polly;
-using CineVault.Application.Omdb;
-using CineVault.API.Services.Omdb;
 
 [assembly: ApiController]
 
@@ -20,45 +18,17 @@ builder.AddLogging();
 var environment = builder.Environment.EnvironmentName;
 Console.WriteLine($"=== Запуск у середовищі: {environment} ===");
 
-builder.Services.AddCineVaultDbContext(builder.Configuration, builder.Environment);
+// ЛР17, завдання 4. Підключення SQL Server, OMDb, кешів і фонових служб. Єгор Садковий.
+builder.Services.AddInfrastructure(builder.Configuration, builder.Environment);
 builder.Services.AddControllers();
-// ЛР16, завдання 3. Іменований HttpClient та одна повторна спроба через Polly. Єгор Садковий.
-builder.Services.AddHttpClient("Omdb", client =>
-{
-    client.BaseAddress = new Uri(builder.Configuration["Omdb:BaseUrl"]!);
-    client.Timeout = TimeSpan.FromSeconds(12);
-})
-.RemoveAllLoggers()
-.ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false })
-.AddTransientHttpErrorPolicy(policy => policy.WaitAndRetryAsync(1,
-    _ => TimeSpan.FromMilliseconds(300), (outcome, _) => outcome.Result?.Dispose()))
-.AddTypedClient<IOmdbService, OmdbService>();
-// ЛР15, завдання 1. Реєстрація служби статистики фільмів. Єгор Садковий.
-builder.Services.AddHostedService<MovieStatsUpdaterService>();
-// ЛР15, завдання 2. Реєстрація служби очищення фільмів. Єгор Садковий.
-builder.Services.AddHostedService<OldMoviesCleanerService>();
-// ЛР14, завдання 1. Реєстрація кешу пошуку в пам'яті процесу. Єгор Садковий.
-builder.Services.AddMemoryCache();
-builder.Services.AddSingleton<MovieSearchCache>();
-
-// ЛР14, завдання 2. Розподілений кеш у таблиці dbo.CacheTable на SQL Server. Єгор Садковий.
-builder.Services.AddDistributedSqlServerCache(options =>
-{
-    options.ConnectionString = builder.Configuration.GetCineVaultConnection();
-    options.SchemaName = "dbo";
-    options.TableName = "CacheTable";
-});
-builder.Services.AddSingleton<MovieReviewsCache>();
 // ЛР12, завдання 5. Схема входу для маршруту лайків. Єгор Садковий.
 builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, RegisteredUserAuthenticationHandler>(
     RegisteredUserAuthenticationHandler.SchemeName, _ => { });
 builder.Services.AddScoped<MovieService>();
 builder.Services.AddScoped<ActorService>();
 builder.Services.AddScoped<UserService>();
-builder.Services.AddSingleton<CineVaultWriteGate>();
 builder.Services.AddScoped<CommentService>();
 builder.Services.AddScoped<ReviewService>();
-builder.Services.AddRepositories();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
 builder.Services.AddMapster(typeof(CineVault.Application.Mappings.MappingConfig), typeof(Program));
 // Основа ЛР10. Підключення версійності зі Swagger. Єгор Садковий.
@@ -66,7 +36,7 @@ builder.Services.AddApiVersioningWithApiExplorer();
 builder.Services.AddSwaggerWithOptions();
 
 var app = builder.Build();
-await app.EnsureDemoDatabaseAsync();
+await app.Services.EnsureDemoDatabaseAsync(app.Configuration, app.Logger);
 
 // ЛР9, завдання 6. Вимірювання HTTP-запитів і відповідей. Єгор Садковий.
 app.UseMiddleware<PerformanceLoggingMiddleware>();

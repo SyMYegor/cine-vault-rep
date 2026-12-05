@@ -1,7 +1,8 @@
+using CineVault.Infrastructure.Caching;
 using CineVault.Application.DTOs.Requests;
 using CineVault.Application.DTOs.Responses;
 using Mapster;
-using CineVault.API.Data.Entities;
+using CineVault.Infrastructure.Persistence;
 using CineVault.Domain.Entities;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;

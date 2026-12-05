@@ -1,8 +1,4 @@
-using CineVault.API.Data.Entities;
 using CineVault.Domain.Entities;
-using CineVault.Domain.Interfaces;
-using CineVault.API.Data.Repositories;
-using Microsoft.EntityFrameworkCore;
 using Asp.Versioning;
 using CineVault.API.Configurations;
 using Microsoft.Extensions.Options;
@@ -14,33 +10,6 @@ namespace CineVault.API.Extensions;
 
 public static class ServiceCollectionExtensions
 {
-    // ЛР13, завдання 1. Підключення до SQL Server через конфігурацію. Єгор Садковий.
-    public static IServiceCollection AddCineVaultDbContext(
-        this IServiceCollection services,
-        IConfiguration configuration, IHostEnvironment environment)
-    {
-        services.AddDbContext<CineVaultDbContext>(options =>
-        {
-            options.UseSqlServer(configuration.GetCineVaultConnection(), sql => sql.UseCompatibilityLevel(160));
-
-            // ЛР13, завдання 12. SQL та параметри для налагодження в Development. Єгор Садковий.
-            if (environment.IsDevelopment() && configuration.GetValue<bool>("Database:LogSql"))
-                options.EnableDetailedErrors().EnableSensitiveDataLogging();
-        });
-
-        return services;
-    }
-
-    public static IServiceCollection AddRepositories(
-        this IServiceCollection services)
-    {
-        services.AddScoped<IMovieRepository, MovieRepository>();
-        services.AddScoped<IUserRepository, UserRepository>();
-        services.AddScoped<IReviewRepository, ReviewRepository>();
-
-        return services;
-    }
-
     // ЛР11, завдання 3. Реєстрація спільної конфігурації для Adapt та IMapper. Єгор Садковий.
     public static IServiceCollection AddMapster(this IServiceCollection services, params Type[] assemblyMarkers)
     {
