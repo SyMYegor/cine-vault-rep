@@ -1,14 +1,15 @@
 using Asp.Versioning;
+using CineVault.API.Controllers.Binding;
 using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using CineVault.Domain.Entities;
 using CineVault.Domain.Interfaces;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 using CineVault.API.Services;
-using CineVault.API.Services.Omdb;
+using CineVault.Application.Omdb;
 
 namespace CineVault.API.Controllers.V3;
 
@@ -94,7 +95,7 @@ public sealed class MoviesV3Controller(IMovieRepository repository, IMapper mapp
     [ProducesResponseType<ApiResponse<List<OmdbMovieSearchResponse>>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ApiResponse<object>>(StatusCodes.Status503ServiceUnavailable)]
     public async Task<ActionResult<ApiResponse<List<OmdbMovieSearchResponse>>>> SearchOmdb(
-        [FromQuery] OmdbSearchRequest request, CancellationToken cancellationToken)
+        [FromQuery] OmdbSearchQuery request, CancellationToken cancellationToken)
     {
         var apiRequest = new ApiRequest<OmdbSearchRequest>
         {

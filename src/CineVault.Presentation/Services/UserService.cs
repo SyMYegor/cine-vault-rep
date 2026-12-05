@@ -1,6 +1,6 @@
 using CineVault.API.Common.Responses;
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using CineVault.API.Data.Entities;
 using CineVault.Domain.Entities;
 using MapsterMapper;
@@ -47,7 +47,7 @@ public sealed class UserService(CineVaultDbContext context, IMapper mapper, ILog
             query = query.Where(user => user.CreatedAt > after.UtcDateTime);
 
         var sorted = filter.SortBy == "email" ? query.OrderBy(user => user.Email) : query.OrderBy(user => user.Username);
-        var result = await PagedResult<UserSearchResponse>.ReadAsync(sorted.ThenBy(user => user.Id),
+        var result = await PagedQuery.ReadAsync(sorted.ThenBy(user => user.Id),
             filter.Page, filter.PageSize, mapper.Map<List<UserSearchResponse>>, cancellationToken);
         logger.LogInformation("User search: username filter {HasUsername}, email filter {HasEmail}, " +
             "created after {CreatedAfter}, sort {SortBy}, page {Page}, size {PageSize}, total {Total}",

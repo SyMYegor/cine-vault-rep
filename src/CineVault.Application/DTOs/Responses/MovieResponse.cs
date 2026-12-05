@@ -1,0 +1,36 @@
+using CineVault.Domain.Entities;
+
+namespace CineVault.Application.DTOs.Responses;
+
+public class MovieResponse
+{
+    public required int Id { get; set; }
+    public required string Title { get; set; }
+    public string? Description { get; set; }
+    public DateOnly? ReleaseDate { get; set; }
+    public string? Genre { get; set; }
+    public string? Director { get; set; }
+    public string? OriginalTitle { get; set; }
+    public int? DurationMinutes { get; set; }
+    public required double AverageRating { get; set; }
+    public required int ReviewCount { get; set; }
+
+    public static MovieResponse FromEntity(Movie movie)
+    {
+        return new MovieResponse
+        {
+            Id = movie.Id,
+            Title = movie.Title,
+            Description = movie.Description,
+            ReleaseDate = movie.ReleaseDate,
+            Genre = movie.Genre,
+            Director = movie.Director,
+            OriginalTitle = movie.OriginalTitle,
+            DurationMinutes = movie.DurationMinutes,
+            AverageRating = movie.Reviews.Count != 0
+                ? movie.Reviews.Average(r => r.Rating)
+                : 0,
+            ReviewCount = movie.Reviews.Count
+        };
+    }
+}

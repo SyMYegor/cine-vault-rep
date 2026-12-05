@@ -1,5 +1,5 @@
 using System.Text.Json;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Responses;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Caching.Distributed;
 

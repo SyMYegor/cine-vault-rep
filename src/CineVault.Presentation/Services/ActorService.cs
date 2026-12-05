@@ -1,6 +1,6 @@
 using CineVault.API.Common.Responses;
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using CineVault.API.Data.Entities;
 using CineVault.Domain.Entities;
 using MapsterMapper;
@@ -16,7 +16,7 @@ public sealed class ActorService(CineVaultDbContext context, IMapper mapper, Cin
             actor.MovieActors.OrderBy(link => link.MovieId).Select(link => link.MovieId).ToList());
 
     public Task<PagedResult<ActorResponse>> ListAsync(ActorPageRequest filter, CancellationToken cancellationToken)
-        => PagedResult<ActorResponse>.ReadAsync(context.Actors.AsNoTracking()
+        => PagedQuery.ReadAsync(context.Actors.AsNoTracking()
             .OrderBy(actor => actor.FullName).ThenBy(actor => actor.Id).Select(ToResponse),
             filter.Page, filter.PageSize, items => items, cancellationToken);
 

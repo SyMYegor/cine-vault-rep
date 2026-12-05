@@ -1,7 +1,7 @@
 using System.Text.Json;
 using CineVault.API.Common.Responses;
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace CineVault.API.Services;

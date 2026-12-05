@@ -1,5 +1,5 @@
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using Mapster;
 using CineVault.API.Data.Entities;
 using CineVault.Domain.Entities;

@@ -7,4 +7,9 @@
   <ItemGroup>
     <ProjectReference Include="..\CineVault.Domain\CineVault.Domain.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Mapster" Version="10.0.14" />
+    <PackageReference Include="Mapster.DependencyInjection" Version="10.0.14" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.2" />
+  </ItemGroup>
 </Project>

@@ -1,8 +1,8 @@
 using Asp.Versioning;
 using CineVault.API.Common.Requests;
 using CineVault.API.Common.Responses;
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using CineVault.API.Services;
 using Microsoft.AspNetCore.Mvc;
 

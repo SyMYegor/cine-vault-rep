@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
 
+using CineVault.Application.Omdb;
+
 namespace CineVault.API.Services.Omdb;
 
 // ЛР16, завдання 4. Запити By ID or Title та By Search через HttpClient. Єгор Садковий.

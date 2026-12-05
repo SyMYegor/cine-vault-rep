@@ -42,10 +42,10 @@ public static class ServiceCollectionExtensions
     }
 
     // ЛР11, завдання 3. Реєстрація спільної конфігурації для Adapt та IMapper. Єгор Садковий.
-    public static IServiceCollection AddMapster(this IServiceCollection services, Type assemblyMarker)
+    public static IServiceCollection AddMapster(this IServiceCollection services, params Type[] assemblyMarkers)
     {
         var config = TypeAdapterConfig.GlobalSettings;
-        config.Scan(assemblyMarker.Assembly);
+        config.Scan(assemblyMarkers.Select(marker => marker.Assembly).ToArray());
         services.AddSingleton(config);
         services.AddScoped<IMapper, ServiceMapper>();
         return services;

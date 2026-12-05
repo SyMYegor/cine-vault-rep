@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
+using CineVault.Application.DTOs.Responses;
 
 namespace CineVault.API.Common.Responses;
 
 // ЛР12, завдання 2. Спільна модель та вибірка сторінки результатів. Єгор Садковий.
-public sealed record PagedResult<T>(List<T> Items, int Total, int Page, int PageSize)
+internal static class PagedQuery
 {
-    public static async Task<PagedResult<T>> ReadAsync<TSource>(IQueryable<TSource> query,
+    public static async Task<PagedResult<T>> ReadAsync<TSource, T>(IQueryable<TSource> query,
         int page, int pageSize, Func<List<TSource>, List<T>> map, CancellationToken cancellationToken)
     {
         var total = await query.CountAsync(cancellationToken);

@@ -1,5 +1,5 @@
-using CineVault.API.Controllers.Requests;
-using CineVault.API.Controllers.Responses;
+using CineVault.Application.DTOs.Requests;
+using CineVault.Application.DTOs.Responses;
 using CineVault.API.Data.Entities;
 using CineVault.Domain.Entities;
 using Mapster;
@@ -83,7 +83,7 @@ public sealed class MovieService(CineVaultDbContext context, IMapper mapper, ILo
                 AverageRating = movie.Reviews.Average(review => (double?)review.Rating) ?? 0,
                 ReviewCount = movie.Reviews.Count
             });
-        var result = await PagedResult<MovieResponse>.ReadAsync(projected,
+        var result = await PagedQuery.ReadAsync(projected,
             filter.Page, filter.PageSize, items => items, cancellationToken);
         logger.LogInformation("Movie search: genre {Genre}, title {Title}, director {Director}, " +
             "years {YearFrom}-{YearTo}, minimum rating {MinRating}, page {Page}, size {PageSize}, total {Total}",

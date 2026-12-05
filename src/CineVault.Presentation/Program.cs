@@ -6,6 +6,7 @@ using CineVault.API.Services;
 using CineVault.API.Middleware;
 using Microsoft.AspNetCore.Mvc;
 using Polly;
+using CineVault.Application.Omdb;
 using CineVault.API.Services.Omdb;
 
 [assembly: ApiController]
@@ -59,7 +60,7 @@ builder.Services.AddScoped<CommentService>();
 builder.Services.AddScoped<ReviewService>();
 builder.Services.AddRepositories();
 // ЛР11, завдання 3. Підключення Mapster із пошуком профілів у збірці API. Єгор Садковий.
-builder.Services.AddMapster(typeof(Program));
+builder.Services.AddMapster(typeof(CineVault.Application.Mappings.MappingConfig), typeof(Program));
 // Основа ЛР10. Підключення версійності зі Swagger. Єгор Садковий.
 builder.Services.AddApiVersioningWithApiExplorer();
 builder.Services.AddSwaggerWithOptions();
