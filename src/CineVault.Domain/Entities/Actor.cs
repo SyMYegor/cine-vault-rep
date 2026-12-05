@@ -1,4 +1,4 @@
-namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 // ЛР13, завдання 5. Актор і його зв'язки з фільмами. Єгор Садковий.
 public sealed class Actor : ISoftDeletable

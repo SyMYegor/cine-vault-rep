@@ -1,4 +1,4 @@
-namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 // ЛР13, завдання 5. Зв'язок багато до багатьох між фільмами й акторами. Єгор Садковий.
 public sealed class MovieActor : ISoftDeletable

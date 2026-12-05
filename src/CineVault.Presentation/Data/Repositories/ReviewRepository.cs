@@ -1,5 +1,6 @@
-﻿using CineVault.API.Data.Entities;
-using CineVault.API.Data.Interfaces;
+using CineVault.API.Data.Entities;
+using CineVault.Domain.Entities;
+using CineVault.Domain.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using CineVault.API.Services;
 

@@ -1,5 +1,6 @@
 using CineVault.API.Controllers.Requests;
 using CineVault.API.Data.Entities;
+using CineVault.Domain.Entities;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 

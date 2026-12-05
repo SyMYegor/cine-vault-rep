@@ -1,4 +1,4 @@
-﻿using CineVault.API.Data.Entities;
+using CineVault.Domain.Entities;
 using System.ComponentModel.DataAnnotations;
 
 namespace CineVault.API.Controllers.Requests;

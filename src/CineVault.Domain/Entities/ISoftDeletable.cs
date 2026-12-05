@@ -1,4 +1,4 @@
-namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 // ЛР13, завдання 10. Спільна ознака м'якого видалення. Єгор Садковий.
 public interface ISoftDeletable

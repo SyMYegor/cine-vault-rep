@@ -1,4 +1,4 @@
-﻿namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 public sealed class User : ISoftDeletable
 {

@@ -1,6 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-using CineVault.API.Data.Entities;
+using CineVault.Domain.Entities;
 
 namespace CineVault.API.Controllers.Requests;
 

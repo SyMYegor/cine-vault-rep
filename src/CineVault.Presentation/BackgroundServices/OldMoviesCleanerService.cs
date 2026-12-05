@@ -1,5 +1,6 @@
 using System.Data;
 using CineVault.API.Data.Entities;
+using CineVault.Domain.Entities;
 using CineVault.API.Services;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;

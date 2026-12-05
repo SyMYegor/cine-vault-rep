@@ -1,4 +1,4 @@
-namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 // ЛР12, завдання 5. Лайк зареєстрованого користувача до коментаря. Єгор Садковий.
 public sealed class CommentLike : ISoftDeletable

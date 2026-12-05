@@ -1,4 +1,4 @@
-using CineVault.API.Data.Entities;
+using CineVault.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 
 namespace CineVault.API.Data.Configurations;

@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+using CineVault.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
 using CineVault.API.Data.Configurations;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 

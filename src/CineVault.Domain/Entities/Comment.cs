@@ -1,4 +1,4 @@
-namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 // ЛР12, завдання 4. Коментар із рейтингом до відгуку. Єгор Садковий.
 public sealed class Comment : ISoftDeletable

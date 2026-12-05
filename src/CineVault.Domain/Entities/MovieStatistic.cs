@@ -1,4 +1,4 @@
-namespace CineVault.API.Data.Entities;
+namespace CineVault.Domain.Entities;
 
 // ЛР15, завдання 1. Збережений підсумок по фільму. Єгор Садковий.
 public sealed class MovieStatistic
